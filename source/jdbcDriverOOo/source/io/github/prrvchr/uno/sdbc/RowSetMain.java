@@ -37,11 +37,6 @@ import io.github.prrvchr.uno.helper.UnoHelper;
 public abstract class RowSetMain
     extends RowSetBase {
 
-    // XXX: We need to know if a row has been inserted and after this insertion
-    // XXX: when moveToCurrentRow is called then acceptChange will be triggered
-    // XXX: and the insertion will be performed in the database.
-    private boolean mRowInserted = false;
-
     // The constructor method:
     protected RowSetMain(String service,
                          String[] services,
@@ -124,12 +119,4 @@ public abstract class RowSetMain
         getRowSet().setShowDeleted(showdeleted);
         return moved;
     }
-
-    private void acceptInsert() throws SQLException {
-        acceptChanges();
-        mRowInserted = false;
-        // XXX: We must position the cursor on the new inserted row (ie: last row)
-        super.last();
-    }
-
 }

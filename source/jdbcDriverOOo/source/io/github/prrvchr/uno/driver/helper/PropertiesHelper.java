@@ -32,13 +32,65 @@ import com.sun.star.beans.PropertyValue;
 import com.sun.star.container.NoSuchElementException;
 import com.sun.star.container.XHierarchicalNameAccess;
 import com.sun.star.container.XNameAccess;
+import com.sun.star.sdbc.SQLException;
 import com.sun.star.uno.UnoRuntime;
+import com.sun.star.uno.XComponentContext;
+import com.sun.star.uno.XInterface;
+
+import io.github.prrvchr.uno.driver.provider.Resources;
+import io.github.prrvchr.uno.helper.SharedResources;
+import io.github.prrvchr.uno.helper.UnoHelper;
 
 public class PropertiesHelper {
 
     public static final String CONNECT_PROTOCOL = "jdbc:";
     public static final String REGISTRED_PROTOCOL = "juda:";
     public static final String SUFFIX_PROTOCOL = ":*";
+    public static final String DRIVERS_CONFIG = "org.openoffice.Office.DataAccess.Drivers";
+
+    public static XNameAccess getOptionConfig(final XComponentContext context,
+                                              final String path,
+                                              final XInterface source)
+        throws SQLException {
+        try {
+            return getOptionConfig(context, path);
+        } catch (java.sql.SQLException e) {
+            throw UnoHelper.getSQLException(e, source);
+        }
+    }
+
+    public static XNameAccess getOptionConfig(final XComponentContext context,
+                                              final String path)
+        throws java.sql.SQLException {
+        try {
+            return UnoHelper.getFlatConfig(context, path);
+        } catch (com.sun.star.uno.Exception e) {
+            int resource = Resources.STR_LOG_CONFIGURATION_LOADING_ERROR;
+            String msg = SharedResources.getInstance().getResourceWithSubstitution(resource, path);
+            throw new java.sql.SQLException(msg, StandardSQLState.SQL_GENERAL_ERROR.text(), e);
+        }
+    }
+
+    public static XHierarchicalNameAccess getDriverConfig(final XComponentContext context,
+                                                          final XInterface source)
+        throws SQLException {
+        try {
+            return getDriverConfig(context);
+        } catch (java.sql.SQLException e) {
+            throw UnoHelper.getSQLException(e, source);
+        }
+    }
+
+    public static XHierarchicalNameAccess getDriverConfig(final XComponentContext context)
+        throws java.sql.SQLException {
+        try {
+            return UnoHelper.getTreeConfig(context, DRIVERS_CONFIG);
+        } catch (com.sun.star.uno.Exception e) {
+            int resource = Resources.STR_LOG_CONFIGURATION_LOADING_ERROR;
+            String msg = SharedResources.getInstance().getResourceWithSubstitution(resource, DRIVERS_CONFIG);
+            throw new java.sql.SQLException(msg, StandardSQLState.SQL_GENERAL_ERROR.text(), e);
+        }
+    }
 
     public static final String getJdbcUrl(final String url) {
         return url.replaceFirst(REGISTRED_PROTOCOL, CONNECT_PROTOCOL);

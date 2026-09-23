@@ -42,8 +42,8 @@ import com.sun.star.uno.XComponentContext;
 
 class Logger implements System.Logger {
 
-    private static final String BASE_NAME = "io.github.prrvchr.jdbcDriverOOo.";
-    private static final String SERVICE = BASE_NAME + "LoggerPool";
+    private static final String PREFIX = "jsl.";
+    private static final String SERVICE = "io.github.prrvchr.jdbcDriverOOo.LoggerPool";
     private static final String ERROR_MSG = "UNO service <" + SERVICE + "> cant be loaded!!!";
     private static final String LOGGER_CLASS = "java.lang.System$Logger";
     private static final String LOGGER_WRAPPER_CLASS = "jdk.internal.logger.AbstractLoggerWrapper";
@@ -53,9 +53,9 @@ class Logger implements System.Logger {
                   String name,
                   @SuppressWarnings("unused") Module module) {
         if (name == null || name.isBlank()) {
-            name = BASE_NAME + "Driver";
+            name = PREFIX + "Driver";
         } else {
-            name = BASE_NAME + name;
+            name = PREFIX + name;
         }
         mLogger = getUnoLoggerPool(context).getNamedLogger(name);
         mLogger.setLevel(Level.ALL.getSeverity());
@@ -128,7 +128,6 @@ class Logger implements System.Logger {
             try {
                 msg = MessageFormat.format(template, parameters);
             } catch (IllegalArgumentException e) {
-                System.out.println("DriverLogger.log() Msg: " + key);
                 StringBuffer buffer = new StringBuffer(template);
                 for (Object parameter : parameters) {
                     buffer.append(" ");

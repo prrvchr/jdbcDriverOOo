@@ -100,11 +100,6 @@ public abstract class StatementBase
         return mLogger;
     }
 
-    public java.sql.Statement getGeneratedStatement()
-        throws java.sql.SQLException {
-        return mConnection.getProvider().getStatement();
-    }
-
     @Override
     protected void registerProperties(Map<PropertyID, PropertyWrapper> properties) {
 

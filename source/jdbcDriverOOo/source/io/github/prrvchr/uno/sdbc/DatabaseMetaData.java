@@ -131,9 +131,7 @@ public class DatabaseMetaData
     @Override
     public boolean deletesAreDetected(int type) throws SQLException {
         try {
-            boolean detected = mMetadata.deletesAreDetected(type);
-            System.out.println("DatabaseMetaData.deletesAreDetected() 1 detected: " + detected);
-            return detected;
+            return mMetadata.deletesAreDetected(type);
         } catch (java.sql.SQLException e) {
             throw UnoHelper.getSQLException(e, this);
         }
@@ -359,11 +357,6 @@ public class DatabaseMetaData
     @Override
     public XResultSet getImportedKeys(Object catalog, String schema, String table) throws SQLException {
         try {
-            System.out.println("DatabaseMetaData.getImportedKeys() 1");
-            java.sql.ResultSet rs = mMetadata.getImportedKeys(getPattern(catalog), getPattern(schema), table);
-            System.out.println("DatabaseMetaData.getImportedKeys() 2");
-            DBTools.printResultSet(rs);
-            rs.close();
             java.sql.ResultSet resultset = mMetadata.getImportedKeys(getPattern(catalog), getPattern(schema), table);
             return getResultSet(resultset, "getImportedKeys");
         } catch (java.sql.SQLException e) {
@@ -376,7 +369,6 @@ public class DatabaseMetaData
     public XResultSet getIndexInfo(Object catalog, String schema, String table, boolean unique, boolean approximate)
         throws SQLException {
         try {
-            System.out.println("DatabaseMetaData.getIndexInfo() 1");
             ConfigSQL config = getConfig();
             java.sql.ResultSet resultset = mMetadata.getIndexInfo(config.getMetaDataIdentifier(getPattern(catalog)),
                                                                   config.getMetaDataIdentifier(getPattern(schema)),
@@ -588,7 +580,6 @@ public class DatabaseMetaData
     @Override
     public XResultSet getPrimaryKeys(Object catalog, String schema, String table) throws SQLException {
         try {
-            System.out.println("DatabaseMetaData.getPrimaryKeys() 1");
             java.sql.ResultSet resultset = mMetadata.getPrimaryKeys(getPattern(catalog), getPattern(schema), table);
             return getResultSet(resultset, "getPrimaryKeys");
         } catch (java.sql.SQLException e) {
@@ -712,7 +703,6 @@ public class DatabaseMetaData
     public XResultSet getTablePrivileges(Object catalog, String schema, String table)
         throws SQLException {
         try {
-            System.out.println("DatabaseMetaData.getTablePrivileges() **********************************");
             ConfigSQL config = getProvider().getConfigSQL();
             java.sql.ResultSet rs = config.getMetaDataTablePrivileges(mMetadata,
                                                                       getPattern(catalog),
@@ -896,9 +886,7 @@ public class DatabaseMetaData
     @Override
     public boolean othersDeletesAreVisible(int type) throws SQLException {
         try {
-            boolean visible = mMetadata.othersDeletesAreVisible(type);
-            System.out.println("DatabaseMetaData.othersDeletesAreVisible() 1 visible: " + visible);
-            return visible;
+            return mMetadata.othersDeletesAreVisible(type);
         } catch (java.sql.SQLException e) {
             throw UnoHelper.getSQLException(e, this);
         }
@@ -925,9 +913,7 @@ public class DatabaseMetaData
     @Override
     public boolean ownDeletesAreVisible(int type) throws SQLException {
         try {
-            boolean visible = mMetadata.ownDeletesAreVisible(type);
-            System.out.println("DatabaseMetaData.ownDeletesAreVisible() 1 visible: " + visible);
-            return visible;
+            return mMetadata.ownDeletesAreVisible(type);
         } catch (java.sql.SQLException e) {
             throw UnoHelper.getSQLException(e, this);
         }
@@ -1230,9 +1216,7 @@ public class DatabaseMetaData
     @Override
     public boolean supportsIntegrityEnhancementFacility() throws SQLException {
         try {
-            boolean support = mMetadata.supportsIntegrityEnhancementFacility();
-            System.out.println("DatabaseMetaData.supportsIntegrityEnhancementFacility() 1 support: " + support);
-            return support;
+            return mMetadata.supportsIntegrityEnhancementFacility();
         } catch (java.sql.SQLException e) {
             throw UnoHelper.getSQLException(e, this);
         }
@@ -1374,9 +1358,7 @@ public class DatabaseMetaData
     @Override
     public boolean supportsPositionedDelete() throws SQLException {
         try {
-            boolean support = mMetadata.supportsPositionedDelete();
-            System.out.println("DatabaseMetaData.supportsPositionedDelete() 1 support: " + support);
-            return support;
+            return mMetadata.supportsPositionedDelete();
         } catch (java.sql.SQLException e) {
             throw UnoHelper.getSQLException(e, this);
         }
@@ -1594,9 +1576,8 @@ public class DatabaseMetaData
         throws SQLException {
         mLogger.logprb(LogLevel.FINE, Resources.STR_LOG_DATABASE_METADATA_CREATE_RESULTSET, method);
         if (result == null) {
-            System.out.println("sdbc.DatabaseMetaData._getResultSet() ERROR method: " + method);
             String msg = mLogger.getStringResource(Resources.STR_LOG_DATABASE_METADATA_CREATE_RESULTSET_ERROR,
-                                                       method);
+                                                   method);
             mLogger.logp(LogLevel.SEVERE, msg);
             java.sql.SQLException e = new java.sql.SQLException(msg, StandardSQLState.SQL_GENERAL_ERROR.text());
             throw UnoHelper.getSQLException(e, this);

@@ -1,3 +1,11 @@
-packaging>=26.3
-setuptools>=82.0.1
-six>=1.17.0
+# WARNING: Only modify this file if you know exactly what you are doing.
+# WARNING: 'packaging' is required by the extension's internal setup engine.
+# WARNING: If removed or incompatible with this LibreOffice Python version,
+# WARNING: the extension will fall back to its embedded version 26.2.
+packaging == 26.2; python_version == "3.8"
+packaging == 26.3; python_version == "3.9"
+packaging >= 26.4; python_version >= "3.10"
+
+#1
+six == 1.17.0; python_version in "3.8, 3.9"
+six >= 1.17.0; python_version >= "3.10"

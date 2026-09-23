@@ -259,23 +259,24 @@ public class ColumnHelper {
         Map<String, ExtraColumnInfo> columns = new TreeMap<>();
         String command = provider.getConfigSQL().getResultSetMetaDataQuery();
         String sql = DBTools.formatSQLQuery(command, columnName, composedName);
-        java.sql.Statement statement = provider.getStatement();
-        statement.setEscapeProcessing(false);
-        try (java.sql.ResultSet result = statement.executeQuery(sql)) {
-            java.sql.ResultSetMetaData metadata = result.getMetaData();
-            int count = metadata.getColumnCount();
-            UnoHelper.ensure(count > 0, "resultset has empty metadata", provider.getLogger());
-            for (int i = 1; i <= count; i++) {
-                String newColumnName = metadata.getColumnName(i);
-                ExtraColumnInfo columnInfo = new ExtraColumnInfo();
-                columnInfo.mIsAutoIncrement = metadata.isAutoIncrement(i);
-                boolean iscurrency = metadata.isCurrency(i);
-                if (provider.getConfigSQL().isIgnoreCurrencyEnabled()) {
-                    iscurrency = false;
+        try (java.sql.Statement statement = provider.getConnection().createStatement()) {
+            statement.setEscapeProcessing(false);
+            try (java.sql.ResultSet result = statement.executeQuery(sql)) {
+                java.sql.ResultSetMetaData metadata = result.getMetaData();
+                int count = metadata.getColumnCount();
+                UnoHelper.ensure(count > 0, "resultset has empty metadata", provider.getLogger());
+                for (int i = 1; i <= count; i++) {
+                    String newColumnName = metadata.getColumnName(i);
+                    ExtraColumnInfo columnInfo = new ExtraColumnInfo();
+                    columnInfo.mIsAutoIncrement = metadata.isAutoIncrement(i);
+                    boolean iscurrency = metadata.isCurrency(i);
+                    if (provider.getConfigSQL().isIgnoreCurrencyEnabled()) {
+                        iscurrency = false;
+                    }
+                    columnInfo.mIsCurrency = iscurrency;
+                    columnInfo.mDataType = provider.getDataType(metadata.getColumnType(i));
+                    columns.put(newColumnName, columnInfo);
                 }
-                columnInfo.mIsCurrency = iscurrency;
-                columnInfo.mDataType = provider.getDataType(metadata.getColumnType(i));
-                columns.put(newColumnName, columnInfo);
             }
         }
         return columns;

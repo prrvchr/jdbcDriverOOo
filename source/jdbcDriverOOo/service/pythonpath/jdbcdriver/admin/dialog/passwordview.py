@@ -29,7 +29,7 @@
 
 import unohelper
 
-from ...unotool import getDialog
+from ...unotool.helper import getDialog
 
 from ...configuration import g_identifier
 
@@ -67,4 +67,3 @@ class PasswordView(unohelper.Base):
 
     def _getOk(self):
         return self._dialog.getControl('CommandButton2')
-

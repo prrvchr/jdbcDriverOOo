@@ -28,6 +28,8 @@ package io.github.prrvchr.uno.sdbc;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
+
 import com.sun.star.container.XNameAccess;
 import com.sun.star.lang.DisposedException;
 import com.sun.star.lang.XServiceInfo;
@@ -63,6 +65,7 @@ public abstract class ConnectionBase
     private final String mService;
     private final String[] mServices;
     private final Provider mProvider;
+    private DatabaseMetaData mMetaData = null;
     private final WeakMap<StatementBase, StatementBase> mStatements = new WeakMap<StatementBase, StatementBase>();
     private final List<String> mOpenResultSet = new ArrayList<>();
 
@@ -103,25 +106,30 @@ public abstract class ConnectionBase
     // com.sun.star.lang.XComponent
     @Override
     public synchronized void dispose() {
-        if (!mOpenResultSet.isEmpty()) {
-            System.out.println("Connection.dispose() Open ResultSet: " + String.join(", ", mOpenResultSet));
-        } else {
-            System.out.println("Connection.dispose() No ResultSet Open...");
-        }
-
         try {
+            if (!mOpenResultSet.isEmpty()) {
+                System.out.println("Connection.dispose() Open ResultSet: " + String.join(", ", mOpenResultSet));
+            } else {
+                System.out.println("Connection.dispose() No ResultSet Open...");
+            }
             for (Iterator<StatementBase> it = mStatements.keySet().iterator(); it.hasNext();) {
                 StatementBase statement = it.next();
-                System.out.println("Connection.dispose() dispose statement: " + statement.mQuery.toString());
+                System.out.println("Connection.dispose() dispose statement: " + Objects.toString(statement.mQuery, ""));
                 it.remove();
-                statement.dispose();
+                try {
+                    statement.dispose();
+                } catch (Throwable t) {
+                    t.printStackTrace();
+                }
             }
+            mMetaData = null;
             getProvider().closeConnection();
-        } catch (java.sql.SQLException e) {
+        } catch (Throwable e) {
             e.printStackTrace();
             System.out.println("Connection.dispose() ERROR:\n" + UnoHelper.getStackTrace(e));
+        } finally {
+            super.dispose();
         }
-        super.dispose();
     }
 
     // com.sun.star.lang.XServiceInfo:
@@ -170,22 +178,22 @@ public abstract class ConnectionBase
         }
     }
 
-
     // com.sun.star.sdbc.XConnection:
     @Override
     public XDatabaseMetaData getMetaData()
         throws SQLException {
         checkDisposed();
-        DatabaseMetaData metadata = null;
-        try {
-            getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATE_DATABASE_METADATA);
-            metadata = new DatabaseMetaData(this);
-            getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATED_DATABASE_METADATA_ID,
-                               metadata.getLogger().getObjectId());
-        } catch (java.sql.SQLException e) {
-            throw UnoHelper.getSQLException(e, this);
+        if (mMetaData == null) {
+            try {
+                getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATE_DATABASE_METADATA);
+                mMetaData = new DatabaseMetaData(this);
+                getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATED_DATABASE_METADATA_ID,
+                                   mMetaData.getLogger().getObjectId());
+            } catch (java.sql.SQLException e) {
+                throw UnoHelper.getSQLException(e, this);
+            }
         }
-        return metadata;
+        return mMetaData;
     }
 
     @Override

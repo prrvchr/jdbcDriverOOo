@@ -44,8 +44,8 @@
   <prop oor:name="ShowSystemTable" oor:op="fuse">
     <value>false</value>
   </prop>
-  <prop oor:name="EnableJavaSystemLogger" oor:op="fuse">
-    <value>false</value>
+  <prop oor:name="JavaSystemLogger" oor:type="xs:short">
+    <value>0</value>
   </prop>
   <prop oor:name="AddDriverToClassPath" oor:op="fuse">
     <value>true</value>
@@ -56,5 +56,15 @@
   <prop oor:name="AdminGridOrders" oor:op="fuse">
     <value>{}</value>
   </prop>
+  <node oor:name="Setup" oor:op="fuse">
+    <prop oor:name="PosSize">
+      <value>-1 -1 -1 -1</value>
+    </prop>
+    <prop oor:name="Update">
+      <value>0</value>
+    </prop>
+  </node>
+  <node oor:name="Editors"/>
+  <node oor:name="Logs"/>
 </oor:component-data>
 

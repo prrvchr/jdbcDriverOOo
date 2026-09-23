@@ -111,9 +111,9 @@ import io.github.prrvchr.java.rowset.internal.BaseRow;
 import io.github.prrvchr.java.rowset.internal.CachedRowSetReader;
 import io.github.prrvchr.java.rowset.internal.CachedRowSetWriter;
 import io.github.prrvchr.java.rowset.internal.InsertRow;
-import io.github.prrvchr.java.rowset.internal.NamedComponent;
 import io.github.prrvchr.java.rowset.internal.Row;
 import io.github.prrvchr.java.rowset.internal.RowSetHelper;
+import io.github.prrvchr.java.rowset.internal.Table;
 
 import static java.nio.charset.StandardCharsets.US_ASCII;
 
@@ -748,12 +748,12 @@ public class CachedRowSetImpl
         // get the meta data for this ResultSet
         ResultSetMetaData rsmd = data.getMetaData();
         int count = rsmd.getColumnCount();
-        NamedComponent table = null;
+        Table table = null;
         List<String> autoColumns = null;
         // XXX: If tableName was given then it is necessary to retrieve the metadata from that table
         if (hasTableName()) {
             DatabaseMetaData dbmd = data.getStatement().getConnection().getMetaData();
-            table = new NamedComponent(dbmd, tableName);
+            table = Table.of(dbmd, tableName);
             autoColumns = RowSetHelper.getAutoIncrementColumns(dbmd, table);
         }
 
@@ -841,12 +841,12 @@ public class CachedRowSetImpl
      * @param md the <code>ResultSetMetaData</code> object from which new
      *             values for md will be read
      * @param autoColumns the <code>List</code> of auto-incrementable column
-     * @param table the <code>NamedComponent</code> the full qualified table name
+     * @param table the <code>Table</code> the full qualified table name
      * @param count the <code>int</code> column count
      *
      * @throws SQLException if an error occurs
      */
-    private void initMetaData(ResultSetMetaData md, List<String> autoColumns, NamedComponent table, int count)
+    private void initMetaData(ResultSetMetaData md, List<String> autoColumns, Table table, int count)
         throws SQLException {
 
         RowSetMD = new RowSetMetaDataImpl();
@@ -904,9 +904,9 @@ public class CachedRowSetImpl
             RowSetMD.setScale(i, scale);
 
             if (table != null) {
-                RowSetMD.setCatalogName(i, table.getCatalog());
-                RowSetMD.setSchemaName(i, table.getSchema());
-                RowSetMD.setTableName(i, table.getName());
+                RowSetMD.setCatalogName(i, table.catalog().orElse(null));
+                RowSetMD.setSchemaName(i, table.schema().orElse(null));
+                RowSetMD.setTableName(i, table.name());
             } else {
                 RowSetMD.setCatalogName(i, md.getCatalogName(i));
                 RowSetMD.setSchemaName(i, md.getSchemaName(i));
@@ -6369,7 +6369,8 @@ public class CachedRowSetImpl
         }
         keyCols = new int[keys.length];
         for (int i = 0; i < keys.length; i++) {
-            if (RowSetMD != null && (keys[i] <= 0 || keys[i] > numCols)) {
+            int col = Math.abs(keys[i]);
+            if (RowSetMD != null && (col <= 0 || col > numCols)) {
                 throw new SQLException(resBundle.handleGetObject("cachedrowsetimpl.invalidcol").toString() +
                 keys[i]);
             }
@@ -7205,12 +7206,12 @@ public class CachedRowSetImpl
         // get the meta data for this ResultSet
         ResultSetMetaData rsmd = data.getMetaData();
         int count = rsmd.getColumnCount();
-        NamedComponent table = null;
+        Table table = null;
         List<String> autoColumns = null;
         // XXX: If tableName was given then it is necessary to retrieve the metadata from that table
         if (hasTableName()) {
             DatabaseMetaData dbmd = data.getStatement().getConnection().getMetaData();
-            table = new NamedComponent(dbmd, tableName);
+            table = Table.of(dbmd, tableName);
             autoColumns = RowSetHelper.getAutoIncrementColumns(dbmd, table);
         }
 
