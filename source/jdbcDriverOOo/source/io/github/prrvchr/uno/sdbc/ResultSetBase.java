@@ -1057,7 +1057,7 @@ public abstract class ResultSetBase
         throws SQLException {
         if (!DBTools.updateObject(mResult, index, value)) {
             String error = SharedResources.getInstance().getResourceWithSubstitution(Resources.STR_UNKNOWN_COLUMN_TYPE,
-                    this.getClass().getName(), "updateObject()", Integer.toString(index));
+                                                                                     Integer.toString(index));
             throw new SQLException(error, this, StandardSQLState.SQL_GENERAL_ERROR.text(), 0, Any.VOID);
         }
     }

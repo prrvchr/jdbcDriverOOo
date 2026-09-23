@@ -426,17 +426,6 @@ public class Row extends BaseRow implements Serializable, Cloneable {
         updated = false;
     }
 
-    private void clearChanged(boolean reset) {
-        for (int i = 0; i < numCols; i++) {
-            if (reset) {
-                currentVals[i] = null;
-            } else if (currentVals[i] != null) {
-                origVals[i] = currentVals[i];
-            }
-            colsChanged.clear(i);
-        }
-    }
-
     /**
      * Sets the column values in this <code>Row</code> object's internal
      * array of original values with the values in its internal array of
@@ -449,16 +438,20 @@ public class Row extends BaseRow implements Serializable, Cloneable {
      * method <code>makeRowOriginal</code>.
      */
     public void moveCurrentToOrig() {
+        clearChanged(false);
+        updated = false;
+    }
+
+    private void clearChanged(boolean reset) {
         for (int i = 0; i < numCols; i++) {
             if (getColUpdated(i)) {
-                if (currentVals[i] != null) {
+                if (!reset) {
                     origVals[i] = currentVals[i];
-                    currentVals[i] = null;
                 }
+                currentVals[i] = null;
                 colsChanged.clear(i);
             }
         }
-        updated = false;
     }
 
     /**

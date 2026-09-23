@@ -240,7 +240,7 @@ public abstract class RowSetBase
         try {
             internalAcceptChanges();
         } catch (java.sql.SQLException e) {
-            UnoHelper.getSQLException(e, this);
+            throw UnoHelper.getSQLException(e, this);
         }
     }
 

@@ -28,9 +28,8 @@
 """
 
 import uno
-import unohelper
 
-from ...unotool import getDialog
+from ...unotool.helper import getDialog
 
 from ...configuration import g_identifier
 
@@ -99,4 +98,3 @@ class PrivilegeView():
 
     def _getButton(self, index):
         return self._dialog.getControl('CommandButton%s' % index)
-

@@ -472,13 +472,15 @@ public class RowSetHelper {
         return has;
     }
 
-    public static final List<String> getAutoIncrementColumns(DatabaseMetaData dbmd, NamedComponent table)
+    public static final List<String> getAutoIncrementColumns(DatabaseMetaData dbmd, Table table)
         throws SQLException {
         List<String> autos = new ArrayList<>();
         String column, value;
         final int COLUMN_NAME = 4;
         final int IS_AUTOINCREMENT = 23;
-        try (ResultSet rs = dbmd.getColumns(table.getCatalog(), table.getSchema(), table.getName(), "%")) {
+        try (ResultSet rs = dbmd.getColumns(table.catalog().orElse(null),
+                                            table.schema().orElse(null),
+                                            table.name(), "%")) {
             while (rs.next()) {
                 column = rs.getString(COLUMN_NAME);
                 value = rs.getString(IS_AUTOINCREMENT);

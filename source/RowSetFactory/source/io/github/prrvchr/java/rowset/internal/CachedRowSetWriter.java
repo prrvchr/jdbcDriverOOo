@@ -65,6 +65,7 @@ import java.text.MessageFormat;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
@@ -79,7 +80,6 @@ import javax.sql.rowset.spi.TransactionalWriter;
 
 import io.github.prrvchr.java.rowset.CachedRowSetImpl;
 import io.github.prrvchr.java.rowset.JdbcRowSetResourceBundle;
-import io.github.prrvchr.java.rowset.internal.TableWriter.Table;
 
 
 /**
@@ -422,7 +422,7 @@ public class CachedRowSetWriter implements TransactionalWriter, Serializable {
         ResultSet origVals = crs.getOriginalRow();
         origVals.next();
 
-        Map<TableWriter, String> queries = new HashMap<>();
+        Map<TableWriter, String> queries = new LinkedHashMap<>();
         try {
             Map<String, List<Entry<Object, Integer>>> parameters = new HashMap<>();
             // FIXME: We need to check all table before updating anything.
@@ -509,7 +509,7 @@ public class CachedRowSetWriter implements TransactionalWriter, Serializable {
         ResultSet origVals = crs.getOriginalRow();
         origVals.next();
 
-        Map<TableWriter, String> queries = new HashMap<>();
+        Map<TableWriter, String> queries = new LinkedHashMap<>();
         try {
             Map<String, List<Entry<Object, Integer>>> parameters = new HashMap<>();
             // FIXME: We need to check all table before deleting anything.
@@ -644,7 +644,7 @@ public class CachedRowSetWriter implements TransactionalWriter, Serializable {
         throws SQLException {
 
         if (columnCount > 0 && keys != null && keys.length > 0) {
-            Map<Table, TableWriter> tablesBuilder = new HashMap<>();
+            Map<Table, TableWriter> tablesBuilder = new LinkedHashMap<>();
             List<Integer> primaryKeys = new ArrayList<>();
             List<Integer> indexes = getKeyIndexes(keys, primaryKeys);
             for (int index : indexes) {

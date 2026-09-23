@@ -316,7 +316,7 @@ public class ConfigSQL extends ConfigBase {
     private String getConfigurationString(final String name, String value)
         throws NoSuchElementException {
         value = (String) getConfiguration(mConfig, mSubProtocol, name, value);
-        if (!mCommandSuffix.isBlank() && value != null && !value.isBlank()) {
+        if (!mCommandSuffix.isBlank() && value != null && !value.isBlank() && name.endsWith("Command")) {
             value += mCommandSuffix;
         }
         return value;
@@ -325,7 +325,7 @@ public class ConfigSQL extends ConfigBase {
     private String[] getConfigurationStrings(final String name, String[] values)
         throws NoSuchElementException {
         values = (String[]) getConfiguration(mConfig, mSubProtocol, name, values);
-        if (!mCommandSuffix.isBlank()) {
+        if (values != null && !mCommandSuffix.isBlank()) {
             for (int i = 0; i < values.length; i++) {
                 String value = values[i];
                 values[i] = value + mCommandSuffix;
