@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -28,6 +14,8 @@ package io.github.prrvchr.uno.sdbc;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Objects;
+
 import com.sun.star.container.XNameAccess;
 import com.sun.star.lang.DisposedException;
 import com.sun.star.lang.XServiceInfo;
@@ -63,6 +51,7 @@ public abstract class ConnectionBase
     private final String mService;
     private final String[] mServices;
     private final Provider mProvider;
+    private DatabaseMetaData mMetaData = null;
     private final WeakMap<StatementBase, StatementBase> mStatements = new WeakMap<StatementBase, StatementBase>();
     private final List<String> mOpenResultSet = new ArrayList<>();
 
@@ -103,25 +92,30 @@ public abstract class ConnectionBase
     // com.sun.star.lang.XComponent
     @Override
     public synchronized void dispose() {
-        if (!mOpenResultSet.isEmpty()) {
-            System.out.println("Connection.dispose() Open ResultSet: " + String.join(", ", mOpenResultSet));
-        } else {
-            System.out.println("Connection.dispose() No ResultSet Open...");
-        }
-
         try {
+            if (!mOpenResultSet.isEmpty()) {
+                System.out.println("Connection.dispose() Open ResultSet: " + String.join(", ", mOpenResultSet));
+            } else {
+                System.out.println("Connection.dispose() No ResultSet Open...");
+            }
             for (Iterator<StatementBase> it = mStatements.keySet().iterator(); it.hasNext();) {
                 StatementBase statement = it.next();
-                System.out.println("Connection.dispose() dispose statement: " + statement.mQuery.toString());
+                System.out.println("Connection.dispose() dispose statement: " + Objects.toString(statement.mQuery, ""));
                 it.remove();
-                statement.dispose();
+                try {
+                    statement.dispose();
+                } catch (Throwable t) {
+                    t.printStackTrace();
+                }
             }
+            mMetaData = null;
             getProvider().closeConnection();
-        } catch (java.sql.SQLException e) {
+        } catch (Throwable e) {
             e.printStackTrace();
             System.out.println("Connection.dispose() ERROR:\n" + UnoHelper.getStackTrace(e));
+        } finally {
+            super.dispose();
         }
-        super.dispose();
     }
 
     // com.sun.star.lang.XServiceInfo:
@@ -170,22 +164,22 @@ public abstract class ConnectionBase
         }
     }
 
-
     // com.sun.star.sdbc.XConnection:
     @Override
     public XDatabaseMetaData getMetaData()
         throws SQLException {
         checkDisposed();
-        DatabaseMetaData metadata = null;
-        try {
-            getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATE_DATABASE_METADATA);
-            metadata = new DatabaseMetaData(this);
-            getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATED_DATABASE_METADATA_ID,
-                               metadata.getLogger().getObjectId());
-        } catch (java.sql.SQLException e) {
-            throw UnoHelper.getSQLException(e, this);
+        if (mMetaData == null) {
+            try {
+                getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATE_DATABASE_METADATA);
+                mMetaData = new DatabaseMetaData(this);
+                getLogger().logprb(LogLevel.FINE, Resources.STR_LOG_CREATED_DATABASE_METADATA_ID,
+                                   mMetaData.getLogger().getObjectId());
+            } catch (java.sql.SQLException e) {
+                throw UnoHelper.getSQLException(e, this);
+            }
         }
-        return metadata;
+        return mMetaData;
     }
 
     @Override

@@ -28,7 +28,7 @@ modify it under the terms of either (at your option):
 - The GNU [Lesser General Public License][4] as published by the Free Software
 Foundation, either version 3 of the License, or (at your option) any later version.
 
-[1]: <https://prrvchr.github.io/jdbcDriverOOo/source/jdbcDriverOOo/registration/TermsOfUse_fr>
-[2]: <https://prrvchr.github.io/jdbcDriverOOo/>
+[1]: <TermsOfUse_fr.md>
+[2]: <../../../README.md>
 [3]: <http://mozilla.org/MPL/2.0/>
 [4]: <http://www.gnu.org/licenses/lgpl-3.0.html>

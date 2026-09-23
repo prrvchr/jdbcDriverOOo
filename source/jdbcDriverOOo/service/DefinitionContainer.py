@@ -4,41 +4,22 @@
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import uno
 import unohelper
 
 from com.sun.star.lang import XComponent
 from com.sun.star.lang import XServiceInfo
 from com.sun.star.lang import XInitialization
 
-from jdbcdriver import createService
-
-from jdbcdriver import g_identifier
-
-import traceback
+from jdbcdriver.unotool.helper import createService
 
 # pythonloader looks for a static g_ImplementationHelper variable
 g_ImplementationHelper = unohelper.ImplementationHelper()
@@ -60,26 +41,30 @@ class DefinitionContainer(unohelper.Base,
             if not DefinitionContainer._init:
                 DefinitionContainer._init = True
                 print("DefinitionContainer.__init__() 3 *************************************")
-                #self.initialize(args)
+                # self.initialize(args)
 
     _init = False
 
 # XComponent
     def dispose(self):
         pass
+
     def addEventListener(self, listener):
         self._listeners.append(listener)
+
     def removeEventListener(self, listener):
         if listener in self._listeners:
             self._listeners.remove(listener)
 
 # XServiceInfo
     def supportsService(self, service):
-        return g_ImplementationHelper.supportsService(g_ServiceName1, service)
+        return g_ImplementationHelper.supportsService(g_ServiceNames1, service)
+
     def getImplementationName(self):
-        return g_ServiceName1
+        return g_ServiceNames1
+
     def getSupportedServiceNames(self):
-        return g_ImplementationHelper.getSupportedServiceNames(g_ServiceName1)
+        return g_ImplementationHelper.getSupportedServiceNames(g_ServiceNames1)
 
 # XInitialization
     def initialize(self, arguments):

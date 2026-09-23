@@ -1,44 +1,88 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
 package io.github.prrvchr.uno.driver.helper;
 
+import java.sql.Driver;
+import java.sql.DriverPropertyInfo;
+import java.util.HashSet;
 import java.util.Properties;
+import java.util.Set;
 import java.util.StringJoiner;
 import java.util.stream.Collectors;
 import com.sun.star.beans.PropertyValue;
 import com.sun.star.container.NoSuchElementException;
 import com.sun.star.container.XHierarchicalNameAccess;
 import com.sun.star.container.XNameAccess;
+import com.sun.star.sdbc.SQLException;
 import com.sun.star.uno.UnoRuntime;
+import com.sun.star.uno.XComponentContext;
+import com.sun.star.uno.XInterface;
+
+import io.github.prrvchr.uno.driver.provider.Resources;
+import io.github.prrvchr.uno.helper.SharedResources;
+import io.github.prrvchr.uno.helper.UnoHelper;
 
 public class PropertiesHelper {
 
     public static final String CONNECT_PROTOCOL = "jdbc:";
     public static final String REGISTRED_PROTOCOL = "juda:";
     public static final String SUFFIX_PROTOCOL = ":*";
+    public static final String DRIVERS_CONFIG = "org.openoffice.Office.DataAccess.Drivers";
+
+    private static final Set<String> STANDARD_JDBC_PROPERTIES = Set.of("user", "password");
+
+    public static XNameAccess getOptionConfig(final XComponentContext context,
+                                              final String path,
+                                              final XInterface source)
+        throws SQLException {
+        try {
+            return getOptionConfig(context, path);
+        } catch (java.sql.SQLException e) {
+            throw UnoHelper.getSQLException(e, source);
+        }
+    }
+
+    public static XNameAccess getOptionConfig(final XComponentContext context,
+                                              final String path)
+        throws java.sql.SQLException {
+        try {
+            return UnoHelper.getFlatConfig(context, path);
+        } catch (com.sun.star.uno.Exception e) {
+            int resource = Resources.STR_LOG_CONFIGURATION_LOADING_ERROR;
+            String msg = SharedResources.getInstance().getResourceWithSubstitution(resource, path);
+            throw new java.sql.SQLException(msg, StandardSQLState.SQL_GENERAL_ERROR.text(), e);
+        }
+    }
+
+    public static XHierarchicalNameAccess getDriverConfig(final XComponentContext context,
+                                                          final XInterface source)
+        throws SQLException {
+        try {
+            return getDriverConfig(context);
+        } catch (java.sql.SQLException e) {
+            throw UnoHelper.getSQLException(e, source);
+        }
+    }
+
+    public static XHierarchicalNameAccess getDriverConfig(final XComponentContext context)
+        throws java.sql.SQLException {
+        try {
+            return UnoHelper.getTreeConfig(context, DRIVERS_CONFIG);
+        } catch (com.sun.star.uno.Exception e) {
+            int resource = Resources.STR_LOG_CONFIGURATION_LOADING_ERROR;
+            String msg = SharedResources.getInstance().getResourceWithSubstitution(resource, DRIVERS_CONFIG);
+            throw new java.sql.SQLException(msg, StandardSQLState.SQL_GENERAL_ERROR.text(), e);
+        }
+    }
 
     public static final String getJdbcUrl(final String url) {
         return url.replaceFirst(REGISTRED_PROTOCOL, CONNECT_PROTOCOL);
@@ -57,16 +101,49 @@ public class PropertiesHelper {
         return subprotocol;
     }
 
-    public static final Properties getConnectionProperties(final PropertyValue[] infos) {
+    public static final Properties getConnectionProperties(final Driver driver,
+                                                          final String location,
+                                                          final PropertyValue[] infos) {
+        Set<String> supportedProperties = getDriverSupportedProperties(driver, location);
         Properties properties = new Properties();
+
         for (PropertyValue info : infos) {
             String property = info.Name;
-            if (isLibreOfficeProperty(property) || isInternalProperty(property)) {
+
+            if (isInternalProperty(property)) {
                 continue;
             }
+
+            if (!supportedProperties.isEmpty()) {
+                if (!supportedProperties.contains(property) && !STANDARD_JDBC_PROPERTIES.contains(property)) {
+                    continue;
+                }
+            } else if (isLibreOfficeProperty(property)) {
+                continue;
+            }
+
             properties.setProperty(property, String.format("%s", info.Value));
         }
         return properties;
+    }
+
+    private static Set<String> getDriverSupportedProperties(final Driver driver,
+                                                            final String location) {
+        Set<String> supported = new HashSet<>();
+        try {
+            DriverPropertyInfo[] propInfos = driver.getPropertyInfo(location, new Properties());
+            if (propInfos != null) {
+                for (DriverPropertyInfo propInfo : propInfos) {
+                    if (propInfo != null && propInfo.name != null) {
+                        supported.add(propInfo.name);
+                    }
+                }
+            }
+        } catch (java.sql.SQLException ignored) {
+            // Certains pilotes lèvent une exception si l'URL est incomplète ou sans identifiants ;
+            // le Set reste vide et le code bascule sur le filtrage classique.
+        }
+        return supported;
     }
 
     public static final String streamConnectionProperties(final Properties properties) {

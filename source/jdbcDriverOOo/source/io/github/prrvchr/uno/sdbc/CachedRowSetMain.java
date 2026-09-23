@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -38,21 +24,16 @@ import io.github.prrvchr.uno.helper.UnoHelper;
 public abstract class CachedRowSetMain
     extends RowSetBase {
 
-    // XXX: We need to know if a row has been inserted and after this insertion
-    // XXX: when moveToCurrentRow is called then acceptChange will be triggered
-    // XXX: and the insertion will be performed in the database.
-    private boolean mRowInserted = false;
-
     private final BitSet deletedRows = new BitSet();
     private int numRows = 0;
     private int absolutePos = 0;
 
     // The constructor method:
     protected CachedRowSetMain(String service,
-                         String[] services,
-                         ConnectionBase connection,
-                         CachedRowSet rowset,
-                         StatementBase statement)
+                               String[] services,
+                               ConnectionBase connection,
+                               CachedRowSet rowset,
+                               StatementBase statement)
         throws java.sql.SQLException {
         super(service, services, connection, rowset, statement);
         rowset.setShowDeleted(true);
@@ -124,10 +105,9 @@ public abstract class CachedRowSetMain
 
     @Override
     public void deleteRow() throws SQLException {
+        int pos = cursorPos();
         super.deleteRow();
-        deletedRows.set(cursorPos());
-        // XXX: the delete will be committed
-        acceptChanges();
+        deletedRows.set(pos);
     }
 
     @Override
@@ -278,7 +258,8 @@ public abstract class CachedRowSetMain
         absolutePos = absolutePos(mResult.getRow());
     }
 
-    private void acceptInsert() throws SQLException {
+    @Override
+    protected void acceptInsert() throws SQLException {
         acceptChanges();
         mRowInserted = false;
         // XXX: We must position the cursor on the new inserted row (ie: last row)

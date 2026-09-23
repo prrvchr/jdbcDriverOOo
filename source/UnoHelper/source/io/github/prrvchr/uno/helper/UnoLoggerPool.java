@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -35,9 +21,9 @@ import com.sun.star.uno.XComponentContext;
 
 public final class UnoLoggerPool {
 
-    private static XComponentContext sCONTEXT;
-    private static String sROOT;
-    private static String sSERVICE = "io.github.prrvchr.jdbcDriverOOo.LoggerPool";
+    private static XComponentContext CONTEXT;
+    private static String ROOT;
+    private static String SERVICE = "io.github.prrvchr.jdbcDriverOOo.LoggerPool";
 
     // The constructor method:
     public UnoLoggerPool() {
@@ -46,8 +32,8 @@ public final class UnoLoggerPool {
 
     public static void initialize(XComponentContext context,
                                   String root) {
-        sCONTEXT = context;
-        sROOT = root;
+        CONTEXT = context;
+        ROOT = root;
     }
 
     public static XLogger getNamedLogger(String name) {
@@ -59,18 +45,18 @@ public final class UnoLoggerPool {
     }
 
     private static String getLoggerName(String name) {
-        return String.format("%s.%s", sROOT, name);
+        return String.format("%s.%s", ROOT, name);
     }
 
     private static XLoggerPool _getLoggerPool() {
         XLoggerPool pool = null;
         try {
-            Object object = sCONTEXT.getServiceManager().createInstanceWithContext(sSERVICE, sCONTEXT);
+            Object object = CONTEXT.getServiceManager().createInstanceWithContext(SERVICE, CONTEXT);
             pool = UnoRuntime.queryInterface(XLoggerPool.class, object);
         } catch (Exception e) { }
         if (pool == null) {
             String msg = "component context fails to supply singleton css.logging.LoggerPool";
-            throw new DeploymentException(msg, sCONTEXT);
+            throw new DeploymentException(msg, CONTEXT);
         }
         return pool;
     }

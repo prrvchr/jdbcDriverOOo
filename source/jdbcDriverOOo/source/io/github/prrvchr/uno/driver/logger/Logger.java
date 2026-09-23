@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -42,8 +28,8 @@ import com.sun.star.uno.XComponentContext;
 
 class Logger implements System.Logger {
 
-    private static final String BASE_NAME = "io.github.prrvchr.jdbcDriverOOo.";
-    private static final String SERVICE = BASE_NAME + "LoggerPool";
+    private static final String PREFIX = "jsl.";
+    private static final String SERVICE = "io.github.prrvchr.jdbcDriverOOo.LoggerPool";
     private static final String ERROR_MSG = "UNO service <" + SERVICE + "> cant be loaded!!!";
     private static final String LOGGER_CLASS = "java.lang.System$Logger";
     private static final String LOGGER_WRAPPER_CLASS = "jdk.internal.logger.AbstractLoggerWrapper";
@@ -53,9 +39,9 @@ class Logger implements System.Logger {
                   String name,
                   @SuppressWarnings("unused") Module module) {
         if (name == null || name.isBlank()) {
-            name = BASE_NAME + "Driver";
+            name = PREFIX + "Driver";
         } else {
-            name = BASE_NAME + name;
+            name = PREFIX + name;
         }
         mLogger = getUnoLoggerPool(context).getNamedLogger(name);
         mLogger.setLevel(Level.ALL.getSeverity());
@@ -128,7 +114,6 @@ class Logger implements System.Logger {
             try {
                 msg = MessageFormat.format(template, parameters);
             } catch (IllegalArgumentException e) {
-                System.out.println("DriverLogger.log() Msg: " + key);
                 StringBuffer buffer = new StringBuffer(template);
                 for (Object parameter : parameters) {
                     buffer.append(" ");

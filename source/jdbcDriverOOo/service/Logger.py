@@ -1,0 +1,34 @@
+#!
+# -*- coding: utf-8 -*-
+
+"""
+╔════════════════════════════════════════════════════════════════════════════════════╗
+║                                                                                    ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
+║                                                                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
+║                                                                                    ║
+╚════════════════════════════════════════════════════════════════════════════════════╝
+"""
+
+import unohelper
+
+from jdbcdriver.logger.logjob import LogJob
+
+# pythonloader looks for a static g_ImplementationHelper variable
+g_ImplementationHelper = unohelper.ImplementationHelper()
+g_ImplementationName = 'io.github.prrvchr.jdbcDriverOOo.Logger'
+g_ServiceNames = ('io.github.prrvchr.jdbcDriverOOo.Logger',
+                  'com.sun.star.task.Job')
+
+
+class Logger(LogJob):
+    _implementation = g_ImplementationName
+    _services = g_ServiceNames
+
+
+g_ImplementationHelper.addImplementation(Logger,
+                                         g_ImplementationName,
+                                         g_ServiceNames)

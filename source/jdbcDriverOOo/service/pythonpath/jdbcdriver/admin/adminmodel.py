@@ -4,50 +4,25 @@
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import uno
 import unohelper
-
-from com.sun.star.logging.LogLevel import INFO
-from com.sun.star.logging.LogLevel import SEVERE
-
-from com.sun.star.sdbc import SQLException
 
 from com.sun.star.sdbcx.PrivilegeObject import TABLE
 
 from com.sun.star.style.HorizontalAlignment import CENTER
-from com.sun.star.style.HorizontalAlignment import LEFT
 
-from com.sun.star.container import ElementExistException
-
-from ..unotool import getStringResource
-from ..unotool import hasInterface
+from ..unotool.helper import getStringResource
+from ..unotool.helper import hasInterface
 
 from ..configuration import g_identifier
-
-import traceback
 
 
 class AdminModel(unohelper.Base):
@@ -59,18 +34,19 @@ class AdminModel(unohelper.Base):
         self._username = username
         self._grantee = ''
         self._resolver = getStringResource(ctx, g_identifier, 'dialogs', 'MessageBox')
-        self._resources = {'DropGroupTitle'        : 'MessageBox.DropGroup.Title',
-                           'DropGroupMessage'      : 'MessageBox.DropGroup.Message',
-                           'DropUserTitle'         : 'MessageBox.DropUser.Title',
-                           'DropUserMessage'       : 'MessageBox.DropUser.Message',
-                           'UsersTitle'            : 'UsersDialog.Title',
-                           'GroupsTitle'           : 'GroupsDialog.Title',
-                           'RolesTitle'            : 'RolesDialog.Title',
-                           'PrivilegeErrorTitle'   : 'MessageBox.Privilege.Error.Title',
-                           'CreateUserErrorTitle'  : 'MessageBox.CreateUser.Error.Title',
-                           'CreateGroupErrorTitle' : 'MessageBox.CreateGroup.Error.Title',
-                           'SetMembersErrorTitle'  : 'MessageBox.SetMembers.Error.Title',
-                           'SetPasswordErrorTitle' : 'MessageBox.SetPassword.Error.Title'}
+        self._resources = {'DropGroupTitle':         'MessageBox.DropGroup.Title',          # noqa
+                           'DropGroupMessage':       'MessageBox.DropGroup.Message',        # noqa
+                           'DropUserTitle':          'MessageBox.DropUser.Title',           # noqa
+                           'DropUserMessage':        'MessageBox.DropUser.Message',         # noqa
+                           'UsersTitle':             'UsersDialog.Title',                   # noqa
+                           'GroupsTitle':            'GroupsDialog.Title',                  # noqa
+                           'RolesTitle':             'RolesDialog.Title',                   # noqa
+                           'PrivilegeErrorTitle':    'MessageBox.Privilege.Error.Title',    # noqa
+                           'CreateUserErrorTitle':   'MessageBox.CreateUser.Error.Title',   # noqa
+                           'CreateGroupErrorTitle':  'MessageBox.CreateGroup.Error.Title',  # noqa
+                           'SetMembersErrorTitle':   'MessageBox.SetMembers.Error.Title',   # noqa
+                           'SetPasswordErrorTitle':  'MessageBox.SetPassword.Error.Title'}  # noqa
+        manager.getLayout().window.setVisible(True)
 
     def _getColumn(self, column, title, index, width=70, flex=1, align=CENTER):
         column.ColumnWidth = width
@@ -173,7 +149,7 @@ class AdminModel(unohelper.Base):
             if member not in elements:
                 grantees.dropByName(member)
         # TODO: We need to refresh the members of members
-        #self._members.refresh()
+        # self._members.refresh()
         # TODO: If it is a group to update privilege inheritance, we need to refresh grid privileges
         if isgroup:
             self._grid.refresh()
@@ -200,7 +176,7 @@ class AdminModel(unohelper.Base):
 
     def hasGrantablePrivileges(self):
         table = self._grid.getSelectedIdentifier('0')
-        privilege, grantable, inherited = self._grid.getGranteePrivileges(table)
+        _, grantable, _ = self._grid.getGranteePrivileges(table)
         return grantable != 0
 
     def getPrivileges(self):
@@ -305,5 +281,3 @@ class AdminModel(unohelper.Base):
     def _getRolesTitle(self):
         resource = self._resources.get('RolesTitle')
         return self._resolver.resolveString(resource) % self._grantee
-
-

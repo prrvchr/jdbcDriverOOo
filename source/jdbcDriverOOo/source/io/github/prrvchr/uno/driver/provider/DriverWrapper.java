@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -35,7 +21,7 @@ import java.util.logging.Logger;
 
 
 public class DriverWrapper implements Driver {
-    private Driver mDriver;
+    private final Driver mDriver;
 
     // The constructor method:
     public DriverWrapper(Driver driver) {
@@ -46,13 +32,27 @@ public class DriverWrapper implements Driver {
     @Override
     public boolean acceptsURL(String url)
         throws SQLException {
-        return mDriver.acceptsURL(url);
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(mDriver.getClass().getClassLoader());
+            return mDriver.acceptsURL(url);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 
     @Override
     public Connection connect(String url, Properties properties)
         throws SQLException {
-        return mDriver.connect(url, properties);
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(mDriver.getClass().getClassLoader());
+            return mDriver.connect(url, properties);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 
     @Override
@@ -74,7 +74,14 @@ public class DriverWrapper implements Driver {
     @Override
     public DriverPropertyInfo[] getPropertyInfo(String url, Properties properties)
         throws SQLException {
-        return mDriver.getPropertyInfo(url, properties);
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(mDriver.getClass().getClassLoader());
+            return mDriver.getPropertyInfo(url, properties);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 
     @Override
