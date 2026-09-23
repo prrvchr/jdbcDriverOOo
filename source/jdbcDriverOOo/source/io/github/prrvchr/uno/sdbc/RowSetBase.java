@@ -37,7 +37,6 @@ import com.sun.star.sdbc.SQLException;
 import com.sun.star.sdbcx.CompareBookmark;
 import com.sun.star.sdbcx.XDeleteRows;
 import com.sun.star.sdbcx.XRowLocate;
-import com.sun.star.uno.Any;
 import com.sun.star.uno.AnyConverter;
 import com.sun.star.util.XCancellable;
 
@@ -56,7 +55,7 @@ public abstract class RowSetBase
     // XXX: We need to know if a row has been inserted and after this insertion
     // XXX: when moveToCurrentRow is called then acceptChange will be triggered
     // XXX: and the insertion will be performed in the database.
-    private boolean mRowInserted = false;
+    protected boolean mRowInserted = false;
 
     // The constructor method:
     protected RowSetBase(String service,
@@ -220,27 +219,27 @@ public abstract class RowSetBase
     @Override
     public void clearWarnings()
         throws SQLException {
-        System.out.println("RowSetBase.clearWarnings() 1");
+        WarningsSupplier.clearWarnings(mResult, this);
     }
 
     @Override
     public Object getWarnings()
         throws SQLException {
-        return Any.VOID;
+        return WarningsSupplier.getWarnings(mResult, this);
     }
 
-    private void acceptInsert() throws SQLException {
+    protected void acceptInsert() throws SQLException {
         acceptChanges();
+        mRowInserted = false;
         // XXX: We must position the cursor on the new inserted row (ie: last row)
         super.last();
-        mRowInserted = false;
     }
 
     protected void acceptChanges() throws SQLException {
         try {
             internalAcceptChanges();
         } catch (java.sql.SQLException e) {
-            UnoHelper.getSQLException(e, this);
+            throw UnoHelper.getSQLException(e, this);
         }
     }
 

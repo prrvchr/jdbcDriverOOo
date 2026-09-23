@@ -1,4 +1,7 @@
-/*
+#!
+# -*- coding: utf-8 -*-
+
+"""
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
 ║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
@@ -22,58 +25,41 @@
 ║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
-*/
-package io.github.prrvchr.java.rowset.internal;
+"""
 
-import java.sql.DatabaseMetaData;
-import java.sql.SQLException;
+from com.sun.star.sdbcx import XDataDefinitionSupplier
+from com.sun.star.sdbcx import XCreateCatalog
+from com.sun.star.sdbcx import XDropCatalog
 
-public class NamedComponent {
-    private String mCatalog;
-    private String mSchema;
-    private String mTable;
+from ..driver import Driver as DriverBase
 
-    public NamedComponent(DatabaseMetaData dbmd, String tablename)
-        throws SQLException {
-        // do we have catalogs ?
-        if (dbmd.supportsCatalogsInDataManipulation()) {
-            String sep = dbmd.getCatalogSeparator();
-            if (dbmd.isCatalogAtStart()) {
-                // search for the catalog name at the beginning
-                int index = tablename.indexOf(sep);
-                if (index != -1) {
-                    mCatalog = tablename.substring(0, index);
-                    tablename = tablename.substring(index + sep.length());
-                }
-            } else {
-                // catalog name at end
-                int index = tablename.lastIndexOf(sep);
-                if (index != -1) {
-                    mCatalog = tablename.substring(index + sep.length());
-                    tablename = tablename.substring(0, index);
-                }
-            }
-        }
-        if (dbmd.supportsSchemasInDataManipulation()) {
-            int index = tablename.indexOf(".");
-            if (index != -1) {
-                mSchema = tablename.substring(0, index);
-                tablename = tablename.substring(index + 1);
-            }
-        }
-        mTable = tablename;
-    }
 
-    public String getCatalog() {
-        return mCatalog;
-    }
+class Driver(DriverBase,
+             XDataDefinitionSupplier,
+             XCreateCatalog,
+             XDropCatalog):
 
-    public String getSchema() {
-        return mSchema;
-    }
+    def __init__(self, ctx, logger, service, implementation):
+        services = ('com.sun.star.sdbc.Driver', 'com.sun.star.sdbcx.Driver')
+        super().__init__(ctx, logger, service, implementation, services)
 
-    public String getName() {
-        return mTable;
-    }
+    # XDataDefinitionSupplier
+    def getDataDefinitionByConnection(self, connection):
+        data = None
+        if connection.supportsService("com.sun.star.sdbcx.DatabaseDefinition"):
+            data = connection
+        return data
 
-}
+    def getDataDefinitionByURL(self, url, infos):
+        data = None
+        if self.acceptsURL(url):
+            data = self.getDataDefinitionByConnection(self.connect(url, infos))
+        return data
+
+    # XCreateCatalog
+    def createCatalog(self, _info):
+        pass
+
+    # XDropCatalog
+    def dropCatalog(self, name, _info):
+        pass

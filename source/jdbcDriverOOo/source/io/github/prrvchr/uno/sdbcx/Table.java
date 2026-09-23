@@ -79,11 +79,9 @@ public final class Table
 
     protected int getPrivileges()
         throws WrappedTargetException {
-        System.out.println("scdbx.Table.getPrivileges() 1");
         if (mPrivileges == 0) {
             mPrivileges = PRIVILEGES;
         }
-        System.out.println("TableSuper.getPrivileges() 2: " + mPrivileges);
         return mPrivileges;
     }
 

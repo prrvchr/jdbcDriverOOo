@@ -40,19 +40,23 @@ class TabHandler(unohelper.Base,
         self._manager = manager
 
     # XContainerWindowEventHandler
-    def callHandlerMethod(self, window, event, method):
+    def callHandlerMethod(self, _window, event, method):
         try:
             handled = False
             if method == 'JavaLogger':
-                self._manager.setJavaLogger(bool(event.Source.State))
+                self._manager.setJavaLogger(event.Source.State)
+                handled = True
+            if method == 'AllJavaLogger':
+                self._manager.setAllJavaLogger(event.Source.State)
                 handled = True
             elif method == 'ClassPath':
                 self._manager.setClassPath(bool(event.Source.State))
                 handled = True
             return handled
-        except:
+        except Exception:
             print("TabHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
 
     def getSupportedMethodNames(self):
-        return ('JavaLogger', 'ClassPath')
-
+        return ('JavaLogger',
+                'AllJavaLogger',
+                'ClassPath')

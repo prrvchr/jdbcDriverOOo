@@ -500,7 +500,7 @@
         </node>
         <node oor:name="JavaDriverClassPath" oor:op="replace">
           <prop oor:name="Value" oor:type="xs:string">
-            <value>%origin%/driver/hsqldb.jar</value>
+            <value>%origin%/driver/hsqldb-2.7.5-ReleaseCandidate5.jar</value>
           </prop>
         </node>
         <node oor:name="JavaDriverClass" oor:op="replace">
@@ -843,6 +843,11 @@
       </node>
 
       <node oor:name="MetaData">
+        <node oor:name="SupportsDDLTransaction" oor:op="replace">
+          <prop oor:name="Value" oor:type="xs:boolean">
+            <value>false</value>
+          </prop>
+        </node>
         <node oor:name="DropIndexCommand" oor:op="replace">
           <prop oor:name="Value" oor:type="xs:string">
             <value>DROP INDEX ${Name} ON ${TableName}</value>
@@ -972,6 +977,11 @@
       </node>
 
       <node oor:name="MetaData">
+        <node oor:name="SupportsDDLTransaction" oor:op="replace">
+          <prop oor:name="Value" oor:type="xs:boolean">
+            <value>false</value>
+          </prop>
+        </node>
         <node oor:name="AutoIncrementIsPrimaryKey" oor:op="replace">
           <prop oor:name="Value" oor:type="xs:boolean">
             <value>true</value>
@@ -1492,11 +1502,6 @@
       </node>
 
       <node oor:name="MetaData">
-        <node oor:name="SQLCommandSuffix" oor:op="replace">
-          <prop oor:name="Value" oor:type="xs:string">
-            <value>;</value>
-          </prop>
-        </node>
         <node oor:name="AutoIncrementIsPrimaryKey" oor:op="replace">
           <prop oor:name="Value" oor:type="xs:boolean">
             <value>false</value>

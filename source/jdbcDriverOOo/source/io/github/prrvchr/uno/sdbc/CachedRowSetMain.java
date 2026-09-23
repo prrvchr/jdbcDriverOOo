@@ -38,21 +38,16 @@ import io.github.prrvchr.uno.helper.UnoHelper;
 public abstract class CachedRowSetMain
     extends RowSetBase {
 
-    // XXX: We need to know if a row has been inserted and after this insertion
-    // XXX: when moveToCurrentRow is called then acceptChange will be triggered
-    // XXX: and the insertion will be performed in the database.
-    private boolean mRowInserted = false;
-
     private final BitSet deletedRows = new BitSet();
     private int numRows = 0;
     private int absolutePos = 0;
 
     // The constructor method:
     protected CachedRowSetMain(String service,
-                         String[] services,
-                         ConnectionBase connection,
-                         CachedRowSet rowset,
-                         StatementBase statement)
+                               String[] services,
+                               ConnectionBase connection,
+                               CachedRowSet rowset,
+                               StatementBase statement)
         throws java.sql.SQLException {
         super(service, services, connection, rowset, statement);
         rowset.setShowDeleted(true);
@@ -124,10 +119,9 @@ public abstract class CachedRowSetMain
 
     @Override
     public void deleteRow() throws SQLException {
+        int pos = cursorPos();
         super.deleteRow();
-        deletedRows.set(cursorPos());
-        // XXX: the delete will be committed
-        acceptChanges();
+        deletedRows.set(pos);
     }
 
     @Override
@@ -278,7 +272,8 @@ public abstract class CachedRowSetMain
         absolutePos = absolutePos(mResult.getRow());
     }
 
-    private void acceptInsert() throws SQLException {
+    @Override
+    protected void acceptInsert() throws SQLException {
         acceptChanges();
         mRowInserted = false;
         // XXX: We must position the cursor on the new inserted row (ie: last row)

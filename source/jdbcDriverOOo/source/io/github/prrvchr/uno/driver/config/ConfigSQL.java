@@ -44,12 +44,12 @@ import io.github.prrvchr.uno.driver.helper.PropertiesHelper;
 import io.github.prrvchr.uno.driver.helper.QueryHelper;
 import io.github.prrvchr.uno.driver.resultset.ResultSetHelper;
 import io.github.prrvchr.uno.driver.resultset.RowSetData;
+import io.github.prrvchr.uno.helper.UnoHelper;
 
 public class ConfigSQL extends ConfigBase {
 
     public static final String KEY_PATTERN = "[$][?]?[{]([\\w+\\.*]+)}";
 
-    private static final String SQL_COMMAND_SUFFIX = "SQLCommandSuffix";
     private static final String SUPPORTS_DCL_QUERY = "SupportsDCLQuery";
     private static final String QUOTED_METADATA = "QuotedMetaData";
     private static final String COMPLETED_METADATA = "CompletedMetaData";
@@ -66,7 +66,6 @@ public class ConfigSQL extends ConfigBase {
 
     private final String mIdentifierQuote;
     private final String mSubProtocol;
-    private final String mCommandSuffix;
     private final XHierarchicalNameAccess mConfig;
 
     // A cache of configuration values
@@ -96,11 +95,14 @@ public class ConfigSQL extends ConfigBase {
         mConfig = config;
         mSubProtocol = subProtocol;
         mIdentifierQuote =  metadata.getIdentifierQuoteString();
-        mCommandSuffix = getDriverCommandSuffix(config, subProtocol);
         mSupportTransaction = metadata.supportsTransactions();
         mBooleanProperties = new HashMap<>();
         mStringProperties = new HashMap<>();
         mStringsProperties = new HashMap<>();
+    }
+
+    public void dispose() {
+        UnoHelper.disposeComponent(mConfig);
     }
 
     public boolean useRowSet(final ResultSet rs, final QueryHelper query)
@@ -295,19 +297,6 @@ public class ConfigSQL extends ConfigBase {
                !query.hasPrimaryKeys();
     }
 
-    private static String getDriverCommandSuffix(final XHierarchicalNameAccess config, final String subprotocol) {
-        String suffix = "";
-        try {
-            String path = PropertiesHelper.getConfigMetaDataPath(subprotocol, SQL_COMMAND_SUFFIX);
-            if (config.hasByHierarchicalName(path)) {
-                suffix = (String) config.getByHierarchicalName(path);
-            }
-        } catch (NoSuchElementException e) {
-            e.printStackTrace();
-        }
-        return suffix;
-    }
-
     private Boolean getConfigurationBoolean(final String name, final Boolean value)
         throws NoSuchElementException {
         return (Boolean) getConfiguration(mConfig, mSubProtocol, name, value);
@@ -315,23 +304,12 @@ public class ConfigSQL extends ConfigBase {
 
     private String getConfigurationString(final String name, String value)
         throws NoSuchElementException {
-        value = (String) getConfiguration(mConfig, mSubProtocol, name, value);
-        if (!mCommandSuffix.isBlank() && value != null && !value.isBlank()) {
-            value += mCommandSuffix;
-        }
-        return value;
+        return (String) getConfiguration(mConfig, mSubProtocol, name, value);
     }
 
     private String[] getConfigurationStrings(final String name, String[] values)
         throws NoSuchElementException {
-        values = (String[]) getConfiguration(mConfig, mSubProtocol, name, values);
-        if (!mCommandSuffix.isBlank()) {
-            for (int i = 0; i < values.length; i++) {
-                String value = values[i];
-                values[i] = value + mCommandSuffix;
-            }
-        }
-        return values;
+        return (String[]) getConfiguration(mConfig, mSubProtocol, name, values);
     }
 
     private boolean getSupportsDCLQuery() {

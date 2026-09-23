@@ -31,15 +31,29 @@
   oor:package="io.github.prrvchr"
   oor:name="jdbcDriverOOo"
   xml:lang="en-US">
+  <templates>
+    <group oor:name="EditorSet">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
+    </group>
+    <group oor:name="LogSet">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
+    </group>
+  </templates>
   <component>
     <prop oor:name="ApiLevel" oor:type="xs:short"/>
     <prop oor:name="ResultSetType" oor:type="xs:short"/>
     <prop oor:name="UseCachedRowSet" oor:type="xs:boolean"/>
     <prop oor:name="ShowSystemTable" oor:type="xs:boolean"/>
-    <prop oor:name="EnableJavaSystemLogger" oor:type="xs:boolean"/>
+    <prop oor:name="JavaSystemLogger" oor:type="xs:short"/>
     <prop oor:name="AddDriverToClassPath" oor:type="xs:boolean"/>
     <prop oor:name="AdminGridColumns" oor:type="xs:string"/>
     <prop oor:name="AdminGridOrders" oor:type="xs:string"/>
+    <group oor:name="Setup">
+      <prop oor:name="PosSize" oor:type="oor:int-list"/>
+      <prop oor:name="Update" oor:type="xs:short"/>
+    </group>
+    <set oor:name="Editors" oor:node-type="EditorSet"/>
+    <set oor:name="Logs" oor:node-type="LogSet"/>
   </component>
 </oor:component-schema>
 

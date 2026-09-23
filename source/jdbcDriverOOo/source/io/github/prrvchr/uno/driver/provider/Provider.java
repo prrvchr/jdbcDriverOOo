@@ -52,6 +52,7 @@ import io.github.prrvchr.uno.helper.UnoHelper;
 
 public class Provider {
 
+
     static final String LEVEL_OFF = "OFF";
 
     protected ConnectionLog mLogger;
@@ -68,49 +69,59 @@ public class Provider {
     // The constructor method:
     public Provider(final XComponentContext ctx,
                     final ResourceBasedEventLogger logger,
-                    final XHierarchicalNameAccess config,
-                    final XNameAccess opts,
+                    final String identifier,
                     final String url,
                     final PropertyValue[] infos,
                     final String api)
         throws java.sql.SQLException {
         String location = PropertiesHelper.getJdbcUrl(url);
-
         mSubProtocol = PropertiesHelper.getSubProtocol(url);
 
-        Driver driver;
-        if (DriverManager.isDriverRegistered(mSubProtocol)) {
-            driver = DriverManager.getDriver(mSubProtocol);
-        } else {
-            boolean add = ConfigBase.addDriverToClassPath(opts);
-            driver = DriverManager.registerDriver(ctx, config, infos, mSubProtocol, add);
-            logger.logprb(LogLevel.INFO, Resources.STR_LOG_DRIVER_ARCHIVE_LOADING, mSubProtocol);
+        XHierarchicalNameAccess config = null;
+        XNameAccess opts = null;
+        try {
+            config = PropertiesHelper.getDriverConfig(ctx);
+            opts = PropertiesHelper.getOptionConfig(ctx, identifier);
+
+            Driver driver;
+            if (DriverManager.isDriverRegistered(mSubProtocol)) {
+                driver = DriverManager.getDriver(mSubProtocol);
+            } else {
+                boolean add = ConfigBase.addDriverToClassPath(opts);
+                driver = DriverManager.registerDriver(ctx, config, infos, mSubProtocol, add);
+                logger.logprb(LogLevel.INFO, Resources.STR_LOG_DRIVER_ARCHIVE_LOADING, mSubProtocol);
+            }
+
+            // XXX: It is the provider who holds the connection log
+            mLogger = new ConnectionLog(logger, LoggerObjectType.CONNECTION);
+            mInfos = infos;
+
+            Properties properties = PropertiesHelper.getConnectionProperties(infos);
+            java.sql.Connection connection = driver.connect(location, properties);
+            java.sql.DatabaseMetaData metadata = connection.getMetaData();
+
+            // XXX: Get the corresponding query composer at the API level
+            mConfig = switch (api) {
+                case "sdb" -> new ConfigDCL(config, opts, infos, url, metadata, mSubProtocol);
+                case "sdbcx" -> new ConfigDDL(config, opts, infos, url, metadata, mSubProtocol);
+                default -> new ConfigSQL(config, opts, infos, url, metadata, mSubProtocol);
+            };
+
+            mNamedComponentSupport = new NamedComponentSupport(metadata, mConfig);
+            mConnectionProperties = PropertiesHelper.streamConnectionProperties(properties);
+
+            // XXX: We do not keep the connection but the statement
+            // XXX: which allows us to find the connection if necessary.
+            mStatement = connection.createStatement();
+
+        } catch (java.sql.SQLException e) {
+            // XXX: If initialization fails after loading config, dispose it to avoid leaks
+            UnoHelper.disposeComponent(config);
+            throw e;
+        } finally {
+            // XXX: opts is no longer referenced once mConfig is built
+            UnoHelper.disposeComponent(opts);
         }
-
-        // XXX: It is the provider who holds the connection log
-        mLogger = new ConnectionLog(logger, LoggerObjectType.CONNECTION);
-
-        mInfos = infos;
-
-        //setSystemProperties(logger, config, infos);
-        Properties properties = PropertiesHelper.getConnectionProperties(infos);
-
-        java.sql.Connection connection = driver.connect(location, properties);
-        java.sql.DatabaseMetaData metadata = connection.getMetaData();
-
-        // XXX: Get the corresponding query composer at the API level
-        mConfig = switch (api) {
-            case "sdb" -> new ConfigDCL(config, opts, infos, url, metadata, mSubProtocol);
-            case "sdbcx" -> new ConfigDDL(config, opts, infos, url, metadata, mSubProtocol);
-            default -> new ConfigSQL(config, opts, infos, url, metadata, mSubProtocol);
-        };
-
-        mNamedComponentSupport = new NamedComponentSupport(metadata, mConfig);
-        mConnectionProperties = PropertiesHelper.streamConnectionProperties(properties);
-
-        // XXX: We do not keep the connection but the statement
-        // XXX: which allows us to find the connection if necessary.
-        mStatement = connection.createStatement();
     }
 
     public NamedSupport getNamedSupport() {
@@ -225,13 +236,12 @@ public class Provider {
         }
     }
 
-    public java.sql.Statement getStatement()
-        throws java.sql.SQLException {
-        return mStatement;
-    }
-
     public void closeConnection()
         throws java.sql.SQLException {
+        if (mConfig != null) {
+            mConfig.dispose();
+            mConfig = null;
+        }
         if (mStatement != null) {
             java.sql.Connection connection = mStatement.getConnection();
             mStatement.close();
@@ -239,5 +249,4 @@ public class Provider {
             connection.close();
         }
     }
-
 }

@@ -234,8 +234,8 @@ public abstract class PreparedStatementBase
         throws SQLException {
         try {
             if (!DBTools.setObject(getJdbcStatement(), index, value)) {
-                String error = SharedResources.getInstance().getResourceWithSubstitution(
-                        Resources.STR_UNKNOWN_PARA_TYPE, "$position$", Integer.toString(index));
+                String error = SharedResources.getInstance().getResourceWithSubstitution(Resources.STR_UNKNOWN_OBJECT_TYPE,
+                                                                                         Integer.toString(index));
                 throw new SQLException(error, this, StandardSQLState.SQL_GENERAL_ERROR.text(), 0, Any.VOID);
             }
         } catch (java.sql.SQLException e) {

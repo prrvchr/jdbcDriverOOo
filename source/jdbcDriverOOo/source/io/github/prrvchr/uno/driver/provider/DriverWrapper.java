@@ -35,7 +35,7 @@ import java.util.logging.Logger;
 
 
 public class DriverWrapper implements Driver {
-    private Driver mDriver;
+    private final Driver mDriver;
 
     // The constructor method:
     public DriverWrapper(Driver driver) {
@@ -46,13 +46,27 @@ public class DriverWrapper implements Driver {
     @Override
     public boolean acceptsURL(String url)
         throws SQLException {
-        return mDriver.acceptsURL(url);
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(mDriver.getClass().getClassLoader());
+            return mDriver.acceptsURL(url);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 
     @Override
     public Connection connect(String url, Properties properties)
         throws SQLException {
-        return mDriver.connect(url, properties);
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(mDriver.getClass().getClassLoader());
+            return mDriver.connect(url, properties);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 
     @Override
@@ -74,7 +88,14 @@ public class DriverWrapper implements Driver {
     @Override
     public DriverPropertyInfo[] getPropertyInfo(String url, Properties properties)
         throws SQLException {
-        return mDriver.getPropertyInfo(url, properties);
+        Thread thread = Thread.currentThread();
+        ClassLoader previous = thread.getContextClassLoader();
+        try {
+            thread.setContextClassLoader(mDriver.getClass().getClassLoader());
+            return mDriver.getPropertyInfo(url, properties);
+        } finally {
+            thread.setContextClassLoader(previous);
+        }
     }
 
     @Override
