@@ -54,7 +54,8 @@ class LogModel():
         self._listener = listener
         self._pool = LoggerPool(ctx)
         self._pool.addModifyListener(listener)
-        self._config = getConfiguration(ctx, '/org.openoffice.Office.Logging/Settings', True)
+        path = '/org.openoffice.Office.Logging/Settings'
+        self._config = getConfiguration(ctx, path, True)
         self._settings = {}
 
 # Public getter method
@@ -79,10 +80,13 @@ class LogModel():
             config = self._config.getByName(name)
             if level != config.LogLevel:
                 config.LogLevel = level
+                self._pool.getNamedLogger(name).Level = level
             if handler != config.DefaultHandler:
                 config.DefaultHandler = handler
+                self._pool.setLoggerRestart(name)
         if self._config.hasPendingChanges():
             self._config.commitChanges()
+        return False
 
 # Public setter method
     def dispose(self):

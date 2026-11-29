@@ -46,6 +46,7 @@ class LoggerPool(unohelper.Base,
         self._default = 'org.openoffice.logging.DefaultLogger'
         self._pool = ctx.getByName('/singletons/com.sun.star.logging.LoggerPool')
 
+    _restarts = set()
     # FIXME: for the LoggerPool, the modify listener is global
     _listeners = set()
     # FIXME: for the Logger, the modify listener is global
@@ -90,6 +91,15 @@ class LoggerPool(unohelper.Base,
     def removeModifyListener(self, listener):
         with LoggerPool._lock:
             LoggerPool._listeners.discard(listener)
+
+    # Pure Python methods
+    def setLoggerRestart(self, name):
+        with LoggerPool._lock:
+            LoggerPool._restarts.add(name)
+
+    def isLoggerRestart(self, name):
+        with LoggerPool._lock:
+            return name in LoggerPool._restarts
 
     def _getNamedLogger(self, name):
         with LoggerPool._lock:

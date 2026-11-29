@@ -35,8 +35,6 @@ from .loghandler import WindowHandler
 
 from ...logger.listener import LoggerListener
 
-from ...runner.listener import DispatchListener
-
 from ...logger.helper import showLogger
 
 from contextlib import contextmanager
@@ -112,7 +110,4 @@ class LogManager():
     def viewLog(self):
         name = self._view.getLogger()
         logger = self._model.getLogger(name)
-        showLogger(self._ctx, Dispatch=DispatchListener(self), Name=name, Logger=logger)
-
-    def dispatchFinished(self, _notification):
-        print("LogManager.dispatchFinished() 1")
+        showLogger(self._ctx, Name=name, Logger=logger)

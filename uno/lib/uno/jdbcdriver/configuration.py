@@ -47,7 +47,7 @@ g_script = 'JavaInfo.io.github.prrvchr.java.info.JavaInfo.getVersion'
 
 # jdbcDriverOOo special configuration
 g_basename = 'Driver'
-g_defaultlog = 'Driver'
-g_errorlog = 'jdbcDriverError'
+g_defaultlog = f'{g_identifier}.Driver'
+g_errorlog = f'{g_identifier}.Error'
 
 g_version = '1.7.1'

@@ -44,7 +44,7 @@ from ...configuration import g_identifier
 
 
 class LogWindow():
-    def __init__(self, ctx, parent, handler, listener, name, possize, title, roller):
+    def __init__(self, ctx, parent, handler, listener, name, possize, title, roller, restart):
         self._ctx = ctx
         self._length = 0
         if parent:
@@ -68,6 +68,8 @@ class LogWindow():
             self._frame.setTitle(title)
         self._getLogInfo().Model.Enabled = roller is not None
         self._getClearLog().Model.Enabled = roller is True
+        if restart:
+            self._window.Model.Step = 2
         self._window.setVisible(True)
         window.setVisible(True)
 
@@ -89,20 +91,21 @@ class LogWindow():
             return self._dialog.execute()
         return 0
 
+    def showRestart(self):
+        self._window.Model.Step = 2
+
     def initLogger(self, roller, text):
         self.enableClearLog(roller is True)
         self.enableLogInfo(roller is not None)
         control = self._getLogger()
         control.Text = text
-        self._length = len(text)
-        self._refreshLog(control)
+        self._length = self._refreshLog(control, len(text))
 
     def updateLogger(self, msg):
         control = self._getLogger()
         selection = uno.createUnoStruct('com.sun.star.awt.Selection', self._length, self._length)
         control.insertText(selection, msg)
-        self._length += len(msg)
-        self._refreshLog(control)
+        self._length += self._refreshLog(control, len(msg))
 
     def setTitle(self, title):
         if self.isModal():
@@ -137,11 +140,15 @@ class LogWindow():
 # LogWindow private methods
     def _getLayouts(self):
         return {'controls': self._getControls(),
+                'footers': self._getFooters(),
                 'bottoms': self._getBottoms(),
                 'lefts': self._getLefts()}
 
     def _getControls(self):
         yield self._getLogger()
+
+    def _getFooters(self):
+        yield self._getRestart()
 
     def _getBottoms(self):
         yield self._getCloseLog()
@@ -150,9 +157,10 @@ class LogWindow():
         yield self._getLogInfo()
         yield self._getClearLog()
 
-    def _refreshLog(self, control):
-        selection = uno.createUnoStruct('com.sun.star.awt.Selection', self._length, self._length)
+    def _refreshLog(self, control, length):
+        selection = uno.createUnoStruct('com.sun.star.awt.Selection', length, length)
         control.setSelection(selection)
+        return length
 
 # LogWindow private control methods
     def _getLogger(self):
@@ -163,6 +171,9 @@ class LogWindow():
 
     def _getClearLog(self):
         return self._window.getControl('CommandButton2')
+
+    def _getRestart(self):
+        return self._window.getControl('Label1')
 
     def _getCloseLog(self):
         return self._window.getControl('CommandButton3')

@@ -50,7 +50,7 @@ class LogManager():
         self._source = source
         self._disposed = False
         self._dispatch = dispatch
-        self._model = LogModel(ctx, ChangesListener(self.changed), logger)
+        self._model = LogModel(ctx, ChangesListener(self.configChanged), logger)
         self._listener = CloseListener(self)
         self._view = LogWindow(ctx, parent, WindowHandler(self), self._listener, name, *self._model.getViewData())
         self._view.initLogger(*self._model.getLoggerData())
@@ -62,10 +62,13 @@ class LogManager():
             return
         self._view.updateLogger(text)
 
-    def changed(self, _event):
-        print("LogManger.changed() 1")
+    def configChanged(self, event):
         if self._disposed:
             return
+        for change in event.Changes:
+            if change.Accessor == 'DefaultHandler':
+                self._view.showRestart()
+                break
 
 # XCloseListener
     def queryClosing(self, _source, _ownership):
