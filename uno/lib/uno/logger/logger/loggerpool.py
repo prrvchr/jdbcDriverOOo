@@ -51,6 +51,7 @@ class LoggerPool(unohelper.Base,
     # FIXME: for the Logger, the modify listener is global
     _loggers = {}
     _resolvers = {}
+    _handlers = {}
     _lock = Lock()
 
     # XLoggerPool

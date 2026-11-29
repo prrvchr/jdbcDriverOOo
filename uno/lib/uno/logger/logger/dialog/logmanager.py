@@ -27,70 +27,78 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
+from com.sun.star.logging.LogLevel import INFO
 
-from com.sun.star.awt import XContainerWindowEventHandler
+from .logmodel import LogModel
 
-from com.sun.star.awt import XDialogEventHandler
+from .logview import LogWindow
 
-import traceback
+from .loghandler import CloseListener
 
+from .loghandler import WindowHandler
 
-class WindowHandler(unohelper.Base,
-                    XContainerWindowEventHandler):
-    def __init__(self, manager):
-        self._manager = manager
+from ..loghandler import ViewHandler
 
-    # XContainerWindowEventHandler
-    def callHandlerMethod(self, _dialog, event, method):
-        try:
-            handled = False
-            if method == 'SetLogger':
-                self._manager.setLogger(event.Source.getSelectedItem())
-                handled = True
-            elif method == 'EnableLogger':
-                self._manager.enableLogger(bool(event.Source.State))
-                handled = True
-            elif method == 'ConsoleHandler':
-                self._manager.toggleHandler(1)
-                handled = True
-            elif method == 'FileHandler':
-                self._manager.toggleHandler(2)
-                handled = True
-            elif method == 'ViewLog':
-                self._manager.viewLog()
-                handled = True
-            elif method == 'SetLevel':
-                self._manager.setLevel(event.Source.getSelectedItemPos())
-                handled = True
-            return handled
-        except Exception:
-            print("WindowHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+from ...unotool.changelistener import ChangesListener
 
-    def getSupportedMethodNames(self):
-        return ('SetLogger',
-                'EnableLogger',
-                'ConsoleHandler',
-                'FileHandler',
-                'ViewLog',
-                'SetLevel')
+from ...unotool import notifyDispatch
 
 
-class DialogHandler(unohelper.Base,
-                    XDialogEventHandler):
-    def __init__(self, manager):
-        self._manager = manager
+class LogManager():
+    def __init__(self, ctx, source, logger, parent=None, name=None, dispatch=None):
+        self._ctx = ctx
+        self._source = source
+        self._disposed = False
+        self._dispatch = dispatch
+        self._model = LogModel(ctx, ChangesListener(self.changed), logger)
+        self._listener = CloseListener(self)
+        self._view = LogWindow(ctx, parent, WindowHandler(self), self._listener, name, *self._model.getViewData())
+        self._view.initLogger(*self._model.getLoggerData())
+        self._handler = ViewHandler(ctx, self.publish)
+        logger.addLogHandler(self._handler)
 
-    # XDialogEventHandler
-    def callHandlerMethod(self, _dialog, _event, method):
-        try:
-            handled = False
-            if method == 'LogInfo':
-                self._manager.logInfos()
-                handled = True
-            return handled
-        except Exception:
-            print("DialogHandler.callHandlerMethod() ERROR: %s" % traceback.format_exc())
+    def publish(self, text):
+        if self._disposed:
+            return
+        self._view.updateLogger(text)
 
-    def getSupportedMethodNames(self):
-        return ('LogInfo', )
+    def changed(self, _event):
+        print("LogManger.changed() 1")
+        if self._disposed:
+            return
+
+# XCloseListener
+    def queryClosing(self, _source, _ownership):
+        self._disposed = True
+        self._dispose()
+
+    def notifyClosing(self, source):
+        source.removeCloseListener(self._listener)
+        self._listener = None
+        self._view.dispose()
+
+    def logInfos(self):
+        self._model.logInfos(INFO, 'LogManager', 'logInfos')
+
+    def clearLog(self):
+        self._model.clearLogger()
+        self._view.initLogger(*self._model.getLoggerData())
+        self._handler.setHead()
+
+    def closeLog(self):
+        self._disposed = True
+        self._close()
+
+    def _close(self):
+        if self._view.isModal():
+            self._dispose()
+        self._view.close(True)
+
+    def _dispose(self):
+        self._view.enableButtons(False)
+        self._model.removeLogHandler(self._handler)
+        self._handler = None
+        self._model.removeChangeListener()
+        self._model.savePosSize(self._view.getWindowPosSize())
+        if self._dispatch:
+            notifyDispatch(self._source, self._dispatch)
