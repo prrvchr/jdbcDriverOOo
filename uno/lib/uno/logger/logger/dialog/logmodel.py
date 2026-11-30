@@ -67,18 +67,18 @@ class LogModel():
         self._sf = getSimpleFile(ctx)
         self._config = getConfiguration(ctx, g_identifier, True)
         self._logger = LogWrapper(ctx, basename='Logger', logger=logger)
-        if LoggerPool(ctx).isLoggerRestart(logger.Name):
-            self._logconfig = self._listener = None
-        else:
-            path = f'/org.openoffice.Office.Logging/Settings/{logger.Name}'
-            self._logconfig = getConfiguration(ctx, path)
-            self._logconfig.addChangesListener(listener)
-            self._listener = listener
+        path = f'/org.openoffice.Office.Logging/Settings/{logger.Name}'
+        self._logconfig = getConfiguration(ctx, path)
+        self._logconfig.addChangesListener(listener)
+        self._listener = listener
         self._url, self._roller = getLoggerUrl(ctx, logger.Name)
 
 # Public getter method
     def getViewData(self):
-        return self._getLogPosSize(), self.getTitle(), self._roller, self._listener is None
+        return self._getLogPosSize(), self.getTitle(), self._roller, self.isLoggerRestart()
+
+    def isLoggerRestart(self):
+        return LoggerPool(self._ctx).isLoggerRestart(self._logger.Name)
 
     def getLoggerData(self):
         if self._url and self._sf.exists(self._url):

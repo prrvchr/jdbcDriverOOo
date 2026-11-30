@@ -82,8 +82,8 @@ class LogModel():
                 config.LogLevel = level
                 self._pool.getNamedLogger(name).Level = level
             if handler != config.DefaultHandler:
+                self._pool.setLoggerRestart(name, config.DefaultHandler, handler)
                 config.DefaultHandler = handler
-                self._pool.setLoggerRestart(name)
         if self._config.hasPendingChanges():
             self._config.commitChanges()
         return False

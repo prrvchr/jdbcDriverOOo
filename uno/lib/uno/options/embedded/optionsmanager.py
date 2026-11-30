@@ -58,7 +58,6 @@ from ..jdbcdriver.configuration import g_script
 from ..jdbcdriver.configuration import g_service
 
 from ..configuration import g_extension
-from ..configuration import g_defaultlog
 
 
 class OptionsManager():
@@ -71,7 +70,7 @@ class OptionsManager():
         self._extensions = getExtensions()
         self._model = OptionsModel(ctx, logger, url)
         self._view = OptionsView(ctx, window)
-        self._manager = OptionManager(ctx, self._view.getFrame(), self._model.getConfig(), g_defaultlog)
+        self._manager = OptionManager(ctx, self._view.getFrame(), self._model.getConfig())
         self._setup = SetupManager(ctx, self._view.getSetup(), SetupHandler(self), self._model.getConfig())
         self._listener = OptionsListener(self)
         window.addEventListener(self._listener)
@@ -143,6 +142,8 @@ class OptionsManager():
     def _loadView(self, callback):
         if self._disposed:
             return
+        if self._checker:
+            self._checker.cancel()
         mode = self._setup.getSetupMode()
         self._checker = SetupCheck(self._ctx, callback, java=self._java, agent=self._agent, python=True, extensions=self._extensions, mode=mode)
         self._checker.start()

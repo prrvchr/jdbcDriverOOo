@@ -68,8 +68,7 @@ class LogWindow():
             self._frame.setTitle(title)
         self._getLogInfo().Model.Enabled = roller is not None
         self._getClearLog().Model.Enabled = roller is True
-        if restart:
-            self._window.Model.Step = 2
+        self.setRestart(restart)
         self._window.setVisible(True)
         window.setVisible(True)
 
@@ -91,8 +90,8 @@ class LogWindow():
             return self._dialog.execute()
         return 0
 
-    def showRestart(self):
-        self._window.Model.Step = 2
+    def setRestart(self, restart):
+        self._window.Model.Step = 2 if restart else 1
 
     def initLogger(self, roller, text):
         self.enableClearLog(roller is True)

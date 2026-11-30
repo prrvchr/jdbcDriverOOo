@@ -67,7 +67,7 @@ class LogManager():
             return
         for change in event.Changes:
             if change.Accessor == 'DefaultHandler':
-                self._view.showRestart()
+                self._view.setRestart(self._model.isLoggerRestart())
                 break
 
 # XCloseListener
