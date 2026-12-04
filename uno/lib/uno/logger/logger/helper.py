@@ -27,13 +27,24 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+
+from com.sun.star.logging.LogLevel import SEVERE
+from com.sun.star.logging.LogLevel import WARNING
+from com.sun.star.logging.LogLevel import INFO
+from com.sun.star.logging.LogLevel import CONFIG
+from com.sun.star.logging.LogLevel import FINE
+from com.sun.star.logging.LogLevel import FINER
+from com.sun.star.logging.LogLevel import FINEST
+from com.sun.star.logging.LogLevel import ALL
+from com.sun.star.logging.LogLevel import OFF
+
 from .logwrapper import LogWrapper
 
-from ..unotool import executeDesktopDispatch
-from ..unotool import getConfiguration
-from ..unotool import getPathSubstitution
-from ..unotool import getResourceLocation
-from ..unotool import getStreamSequence
+from ..unotool.helper import executeDesktopDispatch
+from ..unotool.helper import getConfiguration
+from ..unotool.helper import getPathSubstitution
+from ..unotool.helper import getResourceLocation
+from ..unotool.helper import getStreamSequence
 
 from ..config.configuration import g_folderlog
 from ..config.configuration import g_roller
@@ -61,20 +72,27 @@ def getLoggerContent(sf, url):
 
 
 def getLoggerUrl(ctx, name):
-    setting = getConfiguration(ctx, '/org.openoffice.Office.Logging/Settings')
-    if setting.hasByName(name):
-        logger = setting.getByName(name)
-        handler = logger.DefaultHandler
-        if handler == 'com.sun.star.logging.FileHandler':
-            return getLoggerHandlerUrl(ctx, logger, name), False
-        if handler == g_roller:
-            return getRollerHandlerUrl(ctx, name), True
-    return None, None
+    settings = getConfiguration(ctx, '/org.openoffice.Office.Logging/Settings')
+    if settings.hasByName(name):
+        return getDefaultHandlerUrl(ctx, settings.getByName(name), name)
+    return _getConsoleHandlerUrl()
 
 
-def getLoggerHandlerUrl(ctx, logger, name):
+def getDefaultHandlerUrl(ctx, config, name):
+    return getHandlerUrl(ctx, config, config.DefaultHandler, name)
+
+
+def getHandlerUrl(ctx, config, handler, name):
+    if handler == 'com.sun.star.logging.FileHandler':
+        return getLoggerHandlerUrl(ctx, config, name), handler
+    if handler == g_roller:
+        return getRollerHandlerUrl(ctx, name), handler
+    return _getConsoleHandlerUrl()
+
+
+def getLoggerHandlerUrl(ctx, config, name):
     url = '$(userurl)/$(loggername).log'
-    handler = logger.getByName('HandlerSettings')
+    handler = config.getByName('HandlerSettings')
     if handler.hasByName('FileURL'):
         url = handler.getByName('FileURL')
     url = url.replace('$(loggername)', name)
@@ -84,3 +102,50 @@ def getLoggerHandlerUrl(ctx, logger, name):
 def getRollerHandlerUrl(ctx, name):
     path = '%s/%s.log' % (g_folderlog, name)
     return getResourceLocation(ctx, g_identifier, path)
+
+
+def getHandlerIndex(handler):
+    if handler in getLogHandlers():
+        return getLogHandlers().index(handler)
+    return 0
+
+
+def isRollerHandler(handler):
+    return handler == g_roller
+
+
+def getIndexLevel(index):
+    if 0 <= index < len(_getLogLevels()):
+        return _getLogLevels()[index]
+    return OFF
+
+
+def getLevelIndex(level):
+    if level in _getLogLevels():
+        return _getLogLevels().index(level)
+    return -1
+
+
+def getLogHandlers():
+    return ('com.sun.star.logging.ConsoleHandler',
+            'com.sun.star.logging.FileHandler',
+            g_roller)
+
+
+def getDefaultHandler():
+    return getLogHandlers()[0]
+
+
+def _getLogLevels():
+    return (SEVERE,
+            WARNING,
+            INFO,
+            CONFIG,
+            FINE,
+            FINER,
+            FINEST,
+            ALL)
+
+
+def _getConsoleHandlerUrl():
+    return None, 'com.sun.star.logging.ConsoleHandler'

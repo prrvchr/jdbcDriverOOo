@@ -33,10 +33,10 @@ from com.sun.star.awt import XCallback
 
 from .setupstate import SetupState
 
-from ..unotool import getCallBack
-from ..unotool import getResourceLocation
-from ..unotool import getSimpleFile
-from ..unotool import getStringResource
+from ..unotool.helper import getCallBack
+from ..unotool.helper import getResourceLocation
+from ..unotool.helper import getSimpleFile
+from ..unotool.helper import getStringResource
 
 from .task.helper import checkAgent
 from .task.helper import checkExtension

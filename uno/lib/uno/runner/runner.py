@@ -39,8 +39,9 @@ from .error import RunnerException
 
 from .indicators import Indicators
 
-from ..unotool import getCallBack
+from ..unotool.helper import getCallBack
 
+from queue import SimpleQueue
 from threading import Timer
 import time
 import traceback
@@ -54,6 +55,7 @@ class Runner(unohelper.Base,
         self._indicators = Indicators(task.getMessage(1), cancel, indicator)
         self._logger = logger
         self._total = task.total
+        self._queue = SimpleQueue()
         self._asyncCall = getCallBack(ctx)
 
     def addStatusIndicator(self, indicator):
@@ -66,9 +68,9 @@ class Runner(unohelper.Base,
         self._schedule(0.01)
 
     # XCallback (always executed on the VCL UI thread)
-    def notify(self, data):
+    def notify(self, _data):
         try:
-            action, payload = data
+            action, payload = self._queue.get_nowait()
             if action == 'init':
                 total, step = payload
                 if self._indicators.init(total, step) and self._logger:
@@ -186,7 +188,8 @@ class Runner(unohelper.Base,
         timer.start()
 
     def _call(self, data):
-        self._asyncCall.addCallback(self, data)
+        self._queue.put(data)
+        self._asyncCall.addCallback(self, None)
 
     def _finalize(self):
         step = self._task.getStepFinalize()
