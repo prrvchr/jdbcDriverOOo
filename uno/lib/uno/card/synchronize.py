@@ -42,8 +42,8 @@ from .runner.task import Task
 
 from .user import User
 
-from .unotool import getNamedValue
-from .unotool import getJobArguments
+from .unotool.helper import getNamedValue
+from .unotool.helper import getJobArguments
 
 import json
 

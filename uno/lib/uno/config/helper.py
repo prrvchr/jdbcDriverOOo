@@ -26,3 +26,13 @@
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
+
+from .configuration import g_roller
+
+
+def isRollerHandler(handler):
+    return handler == g_roller
+
+
+def isRollerHandlers(*handlers):
+    return all((isRollerHandler(handler) for handler in handlers))

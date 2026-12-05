@@ -65,16 +65,7 @@ class LogView():
         self._window.setVisible(True)
         window.setVisible(True)
 
-    def initOption(self, enabled, msg, maxsize, index, info):
-        self._initButton(enabled, info)
-        self._initLogLevel(index, enabled)
-        self._initMaxSize(maxsize, enabled)
-        self.setRestartMsg(msg)
-
 # LogView getter methods
-    def getLayout(self):
-        return self._layout
-
     def getWindowPosSize(self):
         return getWindowPosSize(self._frame.getContainerWindow())
 
@@ -82,10 +73,13 @@ class LogView():
         return self._getLevel().getSelectedItemPos(), self._getMaxSize().Value
 
 # LogView setter methods
-    def setLogLevel(self, index):
+    def initOption(self, enabled, msg, maxsize, index, info):
+        self._initButton(info, enabled)
         self._getLevel().selectItemPos(index, True)
+        self._initMaxSize(maxsize, enabled)
+        self._setRestartMsg(msg)
 
-    def showOptions(self, state):
+    def showOptions(self, state, msg):
         control = self._getLogger()
         control.setVisible(False)
         self._setLogPosSize(control, state)
@@ -94,27 +88,14 @@ class LogView():
         if self._layout:
             self._layout.updateControl(control)
         self._refreshLog(control, self._length)
+        if not state:
+            self._setRestartMsg(msg)
 
-    def setRestartMsg(self, msg):
-        self._getRestartMsg().Text = msg
-
-    def initLogger(self, text):
-        self._length = 0
-        control = self._getLogger()
-        control.Text = text
-        self._length = self._refreshLog(control, len(text))
-
-    def updateLogger(self, msg):
-        control = self._getLogger()
-        selection = uno.createUnoStruct('com.sun.star.awt.Selection', self._length, self._length)
-        control.insertText(selection, msg)
-        self._length = self._refreshLog(control, len(msg) + self._length)
-
-    def enableLogInfo(self, enabled):
-        self._getLogInfo().Model.Enabled = enabled
-
-    def enableClearLog(self, enabled):
-        self._getClearLog().Model.Enabled = enabled
+    def setLogger(self, text, reset):
+        if reset:
+            self._initLogger(text)
+        else:
+            self._updateLogger(text)
 
     def enableButtons(self, enabled):
         self._getLogInfo().Model.Enabled = enabled
@@ -162,23 +143,30 @@ class LogView():
     def _getRows(self):
         yield self._getMaxSizeLabel(), self._getLevelLabel()
 
-    def _initButton(self, enabled, info):
+    def _setRestartMsg(self, msg):
+        self._getRestartMsg().Text = msg
+
+    def _initButton(self, info, enabled):
         self._getLogInfo().Model.Enabled = info
         self._getClearLog().Model.Enabled = enabled
-
-    def _initLogLevel(self, index, enabled):
-        self._getLevelLabel().Model.Enabled = enabled
-        control = self._getLevel()
-        position = index if enabled else control.getSelectedItemPos()
-        if position != -1:
-            control.selectItemPos(position, enabled)
-        control.Model.Enabled = enabled
 
     def _initMaxSize(self, maxsize, enabled):
         control = self._getMaxSize()
         control.Model.Enabled = enabled
         control.Value = maxsize if enabled else 0
         self._getMaxSizeLabel().Model.Enabled = enabled
+
+    def _initLogger(self, text):
+        self._length = 0
+        control = self._getLogger()
+        control.Text = text
+        self._length = self._refreshLog(control, len(text))
+
+    def _updateLogger(self, msg):
+        control = self._getLogger()
+        selection = uno.createUnoStruct('com.sun.star.awt.Selection', self._length, self._length)
+        control.insertText(selection, msg)
+        self._length = self._refreshLog(control, len(msg) + self._length)
 
     def _refreshLog(self, control, length):
         selection = uno.createUnoStruct('com.sun.star.awt.Selection', length, length)

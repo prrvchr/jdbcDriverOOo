@@ -51,14 +51,14 @@ class LogManager():
         self._model = LogModel(ctx, ChangesListener(self.configChanged), logger)
         self._listener = CloseListener(self)
         self._view = LogView(ctx, LogHandler(self), self._listener, name, *self._model.getInitData())
-        self._view.initLogger(self._model.getLoggerData())
         self._handler = ViewHandler(ctx, self.publish)
         logger.addLogHandler(self._handler)
+        self._handler.reset(self._model.getLoggerData())
 
-    def publish(self, text):
+    def publish(self, text, reset):
         if self._disposed:
             return
-        self._view.updateLogger(text)
+        self._view.setLogger(text, reset)
 
     def configChanged(self, event):
         if self._disposed:
@@ -66,7 +66,7 @@ class LogManager():
         for change in event.Changes:
             if change.Accessor == 'DefaultHandler':
                 self._view.initOption(*self._model.changeDefaultHandler(change.Element))
-                self._view.initLogger(self._model.getLoggerData())
+                self._handler.reset(self._model.getLoggerData())
                 break
             if change.Accessor == 'LogLevel':
                 self._view.initOption(*self._model.changeLogLevel())
@@ -87,13 +87,12 @@ class LogManager():
 
     def clearLog(self):
         self._model.clearLogger()
-        self._view.initLogger(self._model.getLoggerData())
-        self._handler.setHead()
+        self._handler.reset(self._model.getLoggerData())
 
-    def showOptions(self, state):
-        if not state and self._model.isRoller():
-            self._model.saveOptions(*self._view.getLogOptions())
-        self._view.showOptions(state)
+    def showOptions(self, state, msg=None):
+        if not state:
+            msg = self._model.saveOptions(*self._view.getLogOptions())
+        self._view.showOptions(state, msg)
 
     def closeLog(self):
         self._disposed = True

@@ -42,12 +42,12 @@ from .logwrapper import LogWrapper
 
 from ..unotool.helper import executeDesktopDispatch
 from ..unotool.helper import getConfiguration
+from ..unotool.helper import getLastNamedParts
 from ..unotool.helper import getPathSubstitution
-from ..unotool.helper import getResourceLocation
 from ..unotool.helper import getStreamSequence
 
-from ..config.configuration import g_folderlog
 from ..config.configuration import g_roller
+from ..config.configuration import g_sep
 
 from ..configuration import g_basename
 from ..configuration import g_defaultlog
@@ -56,6 +56,17 @@ from ..configuration import g_identifier
 
 def getLogger(ctx, name=g_defaultlog, basename=g_basename, logger=None):
     return LogWrapper(ctx, name, basename, logger)
+
+
+def getLoggerName(url):
+    _path, filename = getLastNamedParts(url, g_sep)
+    name, _ext = getLastNamedParts(filename)
+    return name
+
+
+def getLoggerPath(ctx, url, name):
+    path = getPathSubstitution(ctx, url.replace('$(loggername)', name))
+    return getLastNamedParts(path, g_sep)
 
 
 def getAvailableLoggers(settings, identifier):
@@ -84,34 +95,16 @@ def getDefaultHandlerUrl(ctx, config, name):
 
 def getHandlerUrl(ctx, config, handler, name):
     if handler == 'com.sun.star.logging.FileHandler':
-        return getLoggerHandlerUrl(ctx, config, name), handler
+        return _getFileHandlerUrl(ctx, config, name), handler
     if handler == g_roller:
-        return getRollerHandlerUrl(ctx, name), handler
+        return _getRollerHandlerUrl(ctx, config, name), handler
     return _getConsoleHandlerUrl()
-
-
-def getLoggerHandlerUrl(ctx, config, name):
-    url = '$(userurl)/$(loggername).log'
-    handler = config.getByName('HandlerSettings')
-    if handler.hasByName('FileURL'):
-        url = handler.getByName('FileURL')
-    url = url.replace('$(loggername)', name)
-    return getPathSubstitution(ctx, url)
-
-
-def getRollerHandlerUrl(ctx, name):
-    path = '%s/%s.log' % (g_folderlog, name)
-    return getResourceLocation(ctx, g_identifier, path)
 
 
 def getHandlerIndex(handler):
     if handler in getLogHandlers():
         return getLogHandlers().index(handler)
     return 0
-
-
-def isRollerHandler(handler):
-    return handler == g_roller
 
 
 def getIndexLevel(index):
@@ -147,5 +140,23 @@ def _getLogLevels():
             ALL)
 
 
+def _getFileHandlerUrl(ctx, config, name):
+    url = '$(userurl)/$(loggername).log'
+    return _getLoggerHandlerUrl(ctx, config, url, 'FileURL', name)
+
+
+def _getRollerHandlerUrl(ctx, config, name):
+    url = '$(userurl)/logs/$(loggername).log'
+    return _getLoggerHandlerUrl(ctx, config, url, 'RollerURL', name)
+
+
 def _getConsoleHandlerUrl():
     return None, 'com.sun.star.logging.ConsoleHandler'
+
+
+def _getLoggerHandlerUrl(ctx, config, url, setting, name):
+    handler = config.getByName('HandlerSettings')
+    if handler.hasByName(setting):
+        url = handler.getByName(setting)
+    url = url.replace('$(loggername)', name)
+    return getPathSubstitution(ctx, url)

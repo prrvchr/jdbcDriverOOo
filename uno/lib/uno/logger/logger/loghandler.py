@@ -104,11 +104,19 @@ class ViewHandler(BaseHandler):
         self._async = getCallBack(ctx)
         self._lock = Lock()
         self._buffer = []
+        self._reset = False
         self._scheduled = False
         self._timer = None
 
-    def setHead(self):
-        self._publish(self._formatter.getHead())
+    def reset(self, content=''):
+        with self._lock:
+            if self._timer:
+                self._timer.cancel()
+                self._timer = None
+            self._buffer.insert(0, content)
+            self._reset = True
+            self._scheduled = True
+            self._scheduleAsync()
 
     def publish(self, record):
         if self._level <= record.Level < OFF and self._callback:
@@ -119,10 +127,12 @@ class ViewHandler(BaseHandler):
     def flush(self):
         with self._lock:
             text = ''.join(self._buffer)
+            reset = self._reset
             self._buffer.clear()
+            self._reset = False
             self._scheduled = False
-        if text and self._callback:
-            self._callback(text)
+        if (text or reset) and self._callback:
+            self._callback(text, reset)
 
     def dispose(self):
         with self._lock:

@@ -61,8 +61,8 @@ from ...helper import getExtensions
 
 from ...logger.helper import showLogger
 
-from ...unotool import getCallBack
-from ...unotool import getDesktop
+from ...unotool.helper import getCallBack
+from ...unotool.helper import getDesktop
 
 from ...jdbcdriver.configuration import g_java
 from ...jdbcdriver.configuration import g_script
