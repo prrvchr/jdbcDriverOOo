@@ -98,7 +98,7 @@ class LoggerPool(unohelper.Base,
     def setLoggerRestart(self, name, old, new):
         with LoggerPool._lock:
             initial, _ = LoggerPool._restarts.setdefault(name, (old, old))
-            if self._getRestartState(initial, new):
+            if initial != new:
                 LoggerPool._restarts[name] = (initial, new)
             else:
                 del LoggerPool._restarts[name]
