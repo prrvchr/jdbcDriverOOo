@@ -78,10 +78,10 @@ class Driver(unohelper.Base,
                 self._error = True
                 State.restart = True
                 self._datasource = None
-                logger.logp(SEVERE, self._cls, '__init__', e.Message)
+                logger.logp(SEVERE, self._cls, mtd, e.Message)
             else:
                 self._datasource = datasource
-                logger.logprb(INFO, self._cls, mtd, 101, implementation)
+                logger.logprb(INFO, self._cls, mtd, 20101, implementation)
         else:
             State.restart = True
             self._datasource = None
@@ -108,9 +108,9 @@ class Driver(unohelper.Base,
     def connect(self, url, infos):
         try:
             mtd = 'connect'
-            self._logger.logprb(INFO, self._cls, mtd, 1111, url)
+            self._logger.logprb(INFO, self._cls, mtd, 20201, url)
             if not self.acceptsURL(url):
-                raise getLogException(self._logger, self, 1000, 1112, self._cls, mtd, url)
+                raise getLogException(self._logger, self, 10001, 20202, self._cls, mtd, url)
             protocols = self._getProtocols(url, mtd)
             if self._isAdminConnection(protocols):
                 connection = self._getDataSource(mtd).getAdminConnection()
@@ -118,12 +118,12 @@ class Driver(unohelper.Base,
                 params = self._getConnectionParams(protocols, url, infos, mtd)
                 connection = self._getDataSource(mtd).getConnection(self, self._logger, *params)
             metadata = connection.getMetaData()
-            self._logger.logprb(INFO, self._cls, mtd, 1118, metadata.getDriverVersion(), metadata.getUserName())
+            self._logger.logprb(INFO, self._cls, mtd, 20203, metadata.getDriverVersion(), metadata.getUserName())
             return connection
         except SQLException as e:
             raise
         except Exception as e:
-            raise getLogException(self._logger, self, 1006, 1119, self._cls, mtd, str(e), traceback.format_exc())
+            raise getLogException(self._logger, self, 10007, 20204, self._cls, mtd, str(e), traceback.format_exc())
 
     def acceptsURL(self, url):
         return url and url.startswith(g_protocol)

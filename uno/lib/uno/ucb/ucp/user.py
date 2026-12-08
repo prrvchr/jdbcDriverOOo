@@ -36,6 +36,8 @@ from com.sun.star.ucb.ContentInfoAttribute import KIND_FOLDER
 
 from com.sun.star.ucb import IllegalIdentifierException
 
+from ..lib.user import User as BaseUser
+
 from ..oauth20.oauth2tool import getRequest
 from ..oauth20.configuration import g_service
 
@@ -66,7 +68,7 @@ from ..configuration import g_scheme
 from threading import Event
 
 
-class User():
+class User(BaseUser):
     def __init__(self, ctx, source, logger, database, provider, sync, name, password=''):
         self._ctx = ctx
         self._name = name
@@ -84,29 +86,29 @@ class User():
             if request is None:
                 # If we have a Null value here then it means that the user has abandoned
                 # the OAuth2 Wizard, there is nothing more to do except throw an exception
-                title, msg = self._getExceptionMessage(501, name)
+                title, msg = self._getExceptionMessage(90101, name)
                 showWarning(self._ctx, title, msg)
                 raise IllegalIdentifierException(msg, source)
         else:
             if not self.Provider.isOnLine():
-                title, msg = self._getExceptionMessage(503, name)
+                title, msg = self._getExceptionMessage(90103, name)
                 showWarning(self._ctx, title, msg)
                 raise IllegalIdentifierException(msg, source)
             request = getRequest(ctx, self.Provider.Scheme, name)
             if request is None:
                 # If we have a Null value here then it means that the user has abandoned
                 # the OAuth2 Wizard, there is nothing more to do except throw an exception
-                title, msg = self._getExceptionMessage(501, g_service)
+                title, msg = self._getExceptionMessage(90101, g_service)
                 showWarning(self._ctx, title, msg)
                 raise IllegalIdentifierException(msg, source)
             user = self.Provider.getUser(source, request, name)
             metadata = database.insertUser(user)
             if metadata is None:
-                title, msg = self._getExceptionMessage(505, name)
+                title, msg = self._getExceptionMessage(90105, name)
                 showWarning(self._ctx, title, msg)
                 raise IllegalIdentifierException(msg, source)
             if not database.createUser(name, password):
-                title, msg = self._getExceptionMessage(507, name)
+                title, msg = self._getExceptionMessage(90107, name)
                 showWarning(self._ctx, title, msg)
                 raise IllegalIdentifierException(msg, source)
         self._paths = {}
@@ -119,7 +121,7 @@ class User():
             # Start Replicator for pushing changes…
             self._lock = Event()
             self._sync.set()
-        self._logger.logprb(INFO, 'User', '__init__', 509)
+        self._logger.logprb(INFO, 'User', '__init__', 90109)
 
     @property
     def Name(self):
@@ -170,6 +172,7 @@ class User():
     # method called from DataSource
     def dispose(self):
         self.DataBase.dispose()
+        self.releaseLock()
 
     # method called from Replicator
     def releaseLock(self):

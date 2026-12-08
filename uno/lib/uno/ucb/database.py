@@ -44,25 +44,30 @@ from .dbqueries import getSqlQuery
 from .dbtool.helper import createUser
 from .dbtool.helper import currentDateTimeInTZ
 from .dbtool.helper import currentUnoDateTime
+from .dbtool.helper import getConnectionInfos
 from .dbtool.helper import getDataSourceCall
-from .dbtool.helper import getDataSourceConnection
+from .dbtool.helper import getDriverConnection
 from .dbtool.helper import getDataFromResult
 
 from .logger.helper import getLogger
 
-from .dbconfig import g_role
+from .dbtool.configuration import g_role
 
 from .configuration import g_defaultlog
 
 import os
+import traceback
 
 
 class DataBase():
     def __init__(self, ctx, url, user='', pwd=''):
-        self._ctx = ctx
-        self._url = url
-        connection = getDataSourceConnection(ctx, url, user, pwd)
-        self._statement = connection.createStatement()
+        try:
+            self._ctx = ctx
+            self._url = url
+            connection = getDriverConnection(ctx, url, user, pwd, infos=getConnectionInfos(ctx))
+            self._statement = connection.createStatement()
+        except Exception as e:
+            getLogger(ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '__init__', 80101, e.__class_.__name__, traceback.format_exc())
 
     @property
     def Url(self):
@@ -73,25 +78,22 @@ class DataBase():
         return self._statement.getConnection()
 
 # Procedures called by the DataSource
-    def addCloseListener(self, listener):
-        self.Connection.getParent().DatabaseDocument.addCloseListener(listener)
-
     def shutdownDataBase(self, compact=False):
-        if compact:
-            query = getSqlQuery(self._ctx, 'shutdownCompact')
-            self._statement.execute(query)
-        # else:
-        #    query = getSqlQuery(self._ctx, 'shutdown')
-        # self._statement.execute(query)
+        if self._statement:
+            query = 'shutdownCompact' if compact else 'shutdown'
+            self._statement.execute(getSqlQuery(self._ctx, query))
         self.dispose()
 
     def dispose(self):
-        self._statement.close()
+        if self._statement:
+            self._statement.close()
+            self._statement = None
 
     def createUser(self, name, password):
         return createUser(self.Connection, name, password, g_role)
 
     def selectUser(self, name):
+        print("DataBase.selectUser() name: %s" % name)
         user = None
         select = self._getCall('getUser')
         select.setString(1, name)
@@ -448,7 +450,7 @@ class DataBase():
             mx = 2 ** 32 / 2 - 1
             if size > mx:
                 size = min(size, mx)
-                getLogger(self._ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '_mergeItem', 401, os.name, item.get('Size'), size)
+                getLogger(self._ctx, g_defaultlog).logprb(SEVERE, 'DataBase', '_mergeItem', 80201, os.name, item.get('Size'), size)
         call.setLong(10, size)
         call.setString(11, item.get('Link'))
         call.setBoolean(12, item.get('Trashed'))

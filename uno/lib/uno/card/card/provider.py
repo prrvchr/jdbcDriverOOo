@@ -107,7 +107,7 @@ class Provider():
             self.initUserGroups(database, user, book)
             count += 1
         if not count:
-            raise getSqlException(self._ctx, self._source, 1007, 1611, self._cls, 'initUserBooks', user.Name, user.Server)
+            raise getSqlException(self._ctx, self._source, 10008, 70201, self._cls, 'initUserBooks', user.Name, user.Server)
         if modified and self.supportAddressBook():
             database.initAddressbooks(user)
 
@@ -143,14 +143,14 @@ class Provider():
         status = response.StatusCode
         msg = response.Text
         response.close()
-        raise getSqlException(self._ctx, self._source, 1007, 1601, self._cls, mtd,
+        raise getSqlException(self._ctx, self._source, 10008, 70101, self._cls, mtd,
                               name, status, user, url, msg)
 
     def getLoggerArgs(self, response, mtd, parameter, user):
         status = response.StatusCode
         msg = response.Text
         response.close()
-        return ['Provider', mtd, 201, parameter.Name, status, user, parameter.Url, msg]
+        return ['Provider', mtd, 70101, parameter.Name, status, user, parameter.Url, msg]
 
     # Can be overwritten method
     def syncGroups(self, _database, _user, _book, pages, count):

@@ -77,7 +77,7 @@ class OptionModel():
 
     @property
     def _Timeout(self):
-        timeout = self._config.getByName('ReplicateTimeout')
+        timeout = self._config.getByName('ReplicatorTimeout')
         return timeout // self._factors['Timeout']
 
     @property
@@ -132,7 +132,7 @@ class OptionModel():
         return self._url + folder
 
 # OptionsModel setter methods
-    def setViewData(self, reset, share, name, index, timeout, download, upload, macro):
+    def saveSetting(self, reset, share, name, index, timeout, download, upload, macro):
         changed = False
         self._setReset(reset)
         self._setShared(share)
@@ -147,6 +147,7 @@ class OptionModel():
         self._setMacro(macro)
         if self._common.hasPendingChanges():
             self._common.commitChanges()
+            changed = True
         return changed
 
 # OptionsModel private getter methods
@@ -184,7 +185,7 @@ class OptionModel():
 
     def _setTimeout(self, timeout):
         if timeout != self._Timeout:
-            self._config.replaceByName('ReplicateTimeout', timeout * self._factors['Timeout'])
+            self._config.replaceByName('ReplicatorTimeout', timeout * self._factors['Timeout'])
 
     def _setDownload(self, setting):
         if setting != self._Download:
