@@ -132,12 +132,12 @@ class Wizard(unohelper.Base,
     def enablePage(self, pageid, enabled):
         mtd = 'enablePage'
         if not self._isPathInitialized():
-            raise self._getInvalidStateException(111, mtd)
+            raise self._getInvalidStateException(10201, mtd)
         path = self._getCurrentPath()
         if pageid not in path:
-            raise self._getNoSuchElementException(112, mtd)
+            raise self._getNoSuchElementException(10202, mtd)
         if pageid == self._model.getCurrentPageId():
-            raise self._getInvalidStateException(113, mtd)
+            raise self._getInvalidStateException(10203, mtd)
         if self._model.enablePage(pageid, enabled):
             self._model.updateRoadmap(self._getFirstPageId())
 
@@ -158,13 +158,13 @@ class Wizard(unohelper.Base,
     def activatePath(self, index, final):
         mtd = 'activatePath'
         if not self._isMultiPaths():
-            raise self._getInvalidStateException(121, mtd)
+            raise self._getInvalidStateException(10301, mtd)
         if index not in self._getMultiPathsIndex():
-            raise self._getNoSuchElementException(122, mtd)
+            raise self._getNoSuchElementException(10302, mtd)
         path = self._paths[index]
         pageid = self._model.getCurrentPageId()
         if pageid != -1 and pageid not in path:
-            raise self._getInvalidStateException(123, mtd)
+            raise self._getInvalidStateException(10303, mtd)
         if self._currentPath != index or self._isComplete() != final:
             self._initPath(index, final)
             self._model.updateRoadmap(self._getFirstPageId())
@@ -188,13 +188,13 @@ class Wizard(unohelper.Base,
     def initialize(self, arguments):
         mtd = 'initialize'
         if not isinstance(arguments, tuple) or len(arguments) != 2:
-            raise self._getIllegalArgumentException(0, 101, mtd)
+            raise self._getIllegalArgumentException(0, 10101, mtd)
         paths, controller = arguments
         if not isinstance(paths, tuple) or len(paths) < 1:
-            raise self._getIllegalArgumentException(0, 102, mtd)
+            raise self._getIllegalArgumentException(0, 10102, mtd)
         interface = 'com.sun.star.ui.dialogs.XWizardController'
         if not hasInterface(controller, interface):
-            raise self._getIllegalArgumentException(0, 103, mtd)
+            raise self._getIllegalArgumentException(0, 10103, mtd)
         self._paths = paths
         self._multiPaths = isinstance(paths[0], tuple)
         self._controller = controller

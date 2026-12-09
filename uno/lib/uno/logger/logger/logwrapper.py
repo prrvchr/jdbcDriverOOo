@@ -111,7 +111,18 @@ class LogWrapper():
         else:
             self._logger.logp(level, clazz, method, self._getErrorMessage(resource))
 
+    # Pure Python method
+    def logr(self, level, resource, /, *args):  # noqa
+        cls = self._getResourceName(resource, 10000)
+        method = self._getResourceName(resource, 100)
+        self.logprb(level, cls, method, resource, *args)
+
     # Private getter method
+    def _getResourceName(self, resource, factor):
+        code = (resource // factor) * factor
+        if self._logger.hasEntryForId(code):
+            return self._logger.resolveString(code, ())
+        return ''
     def _getErrorMessage(self, resource):
         resolver = getStringResourceWithLocation(self._ctx, self._url, 'Logger')
         return self._resolveErrorMessage(resolver, resource)
