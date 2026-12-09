@@ -73,8 +73,7 @@ class OptionModel():
     def setSystemTable(self, state):
         self._settings['ShowSystemTable'] = bool(state)
 
-    def saveSetting(self):
-        changed = reboot = False
+    def saveSetting(self, changed, reboot):
         for key in self._keys:
             if key != 'ResultSetType' or self._java:
                 value = self._settings.get(key)
