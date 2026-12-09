@@ -63,10 +63,10 @@ class OptionManager():
         return self._model.getConfigApiLevel()
 
 # OptionManager setter methods
-    def saveSetting(self):
-        saved = self._logmanager.saveSetting()
-        saved |= self._model.saveSetting()
-        return saved
+    def saveSetting(self, changed, reboot):
+        changed |= self._logmanager.saveSetting()
+        reboot |= self._model.saveSetting()
+        return changed, reboot
 
     def loadSetting(self):
         self._logmanager.loadSetting()
