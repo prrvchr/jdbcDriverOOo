@@ -39,6 +39,8 @@ from ..loggerpool import LoggerPool
 
 from ..logwrapper import LogWrapper
 
+from ...unotool.changelistener import ChangesListener
+
 from ..helper import getDefaultHandlerUrl
 from ..helper import getHandlerUrl
 from ..helper import getIndexLevel
@@ -71,7 +73,7 @@ import traceback
 
 
 class LogModel():
-    def __init__(self, ctx, listener, logger):
+    def __init__(self, ctx, callback, logger, handler, url):
         self._ctx = ctx
         self._name = logger.Name
         self._info = INFO
@@ -79,13 +81,20 @@ class LogModel():
         self._sf = getSimpleFile(ctx)
         self._config = getConfiguration(ctx, g_identifier, True)
         self._logger = LogWrapper(ctx, basename='Logger', logger=logger)
-        path = f'/org.openoffice.Office.Logging/Settings/{logger.Name}'
-        self._logconfig = getConfiguration(ctx, path, True)
-        self._logconfig.addChangesListener(listener)
-        self._listener = listener
-        self._level = self._getHandlerSettings('Level', ALL)
-        self._maxsize = self._getHandlerSettings('MaxSize', 0)
-        self._url, self._handler = getDefaultHandlerUrl(ctx, self._logconfig, logger.Name)
+        if handler:
+            self._listener = None
+            self._logconfig = None
+            self._level = logger.Level
+            self._maxsize = 0
+            self._url, self._handler = url, handler.getImplementationName()
+        else:
+            self._listener = ChangesListener(callback)
+            path = f'/org.openoffice.Office.Logging/Settings/{logger.Name}'
+            self._logconfig = getConfiguration(ctx, path, True)
+            self._logconfig.addChangesListener(self._listener)
+            self._level = self._getHandlerSettings('Level', ALL)
+            self._maxsize = self._getHandlerSettings('MaxSize', 0)
+            self._url, self._handler = getDefaultHandlerUrl(ctx, self._logconfig, logger.Name)
         self._resolver = getStringResource(ctx, g_identifier, g_dialog, 'LogWindow')
         self._resources = {'RestartMsg': 'LogWindow.Label3.Label.%s'}  # noqa
 
@@ -112,21 +121,25 @@ class LogModel():
             return getLoggerContent(self._sf, self._url)
         return ''
 
+    def getLoggerName(self):
+        return self._name
+
     def getTitle(self):
         return f'{g_extension} - {self._name}'
 
 # Public setter method
     def saveOptions(self, index, maxsize):
-        level = getIndexLevel(index)
-        if level != self._level:
-            self._pool.setLoggerRestart(self._name, self._getOldConfig(), self._getNewConfig(level))
-            self._setHandlerSettings('Level', level)
-            self._level = level
-        if self._isRoller() and maxsize != self._maxsize:
-            self._setHandlerSettings('MaxSize', maxsize)
-            self._maxsize = maxsize
-        if self._logconfig.hasPendingChanges():
-            self._logconfig.commitChanges()
+        if self._logconfig:
+            level = getIndexLevel(index)
+            if level != self._level:
+                self._pool.setLoggerRestart(self._name, self._getOldConfig(), self._getNewConfig(level))
+                self._setHandlerSettings('Level', level)
+                self._level = level
+            if self._isRoller() and maxsize != self._maxsize:
+                self._setHandlerSettings('MaxSize', maxsize)
+                self._maxsize = maxsize
+            if self._logconfig.hasPendingChanges():
+                self._logconfig.commitChanges()
         return self._getRestartMsg()
 
     def _getOldConfig(self):
