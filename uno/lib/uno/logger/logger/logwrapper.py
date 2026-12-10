@@ -123,6 +123,7 @@ class LogWrapper():
         if self._logger.hasEntryForId(code):
             return self._logger.resolveString(code, ())
         return ''
+
     def _getErrorMessage(self, resource):
         resolver = getStringResourceWithLocation(self._ctx, self._url, 'Logger')
         return self._resolveErrorMessage(resolver, resource)
