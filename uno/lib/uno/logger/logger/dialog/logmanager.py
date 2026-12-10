@@ -87,7 +87,7 @@ class LogManager():
         self._view.dispose()
 
     def logInfos(self):
-        self._model.logInfos('LogManager', 'logInfos')
+        self._model.logInfos()
 
     def clearLog(self):
         self._model.clearLogger()

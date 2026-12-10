@@ -173,22 +173,22 @@ class LogModel():
         if self._config.hasPendingChanges():
             self._config.commitChanges()
 
-    def logInfos(self, cls, mtd):
+    def logInfos(self):
         level = self._info
-        self._logger.logprb(level, cls, mtd, 20101, sys.version)
+        self._logger.logr(level, 20101, sys.version)
         if isLinuxDistribution(self._ctx):
-            self._logger.logprb(level, cls, mtd, 20102, sys.executable)
+            self._logger.logr(level, 20102, sys.executable)
         else:
             url = getPathSubstitution(self._ctx, '$(prog)')
             path = os.path.realpath(uno.fileUrlToSystemPath(url))
-            self._logger.logprb(level, cls, mtd, 20103, path)
-        self._logger.logprb(level, cls, mtd, 20104, sysconfig.get_config_var('EXT_SUFFIX'))
-        self._logger.logprb(level, cls, mtd, 20105, os.pathsep.join(sys.path))
+            self._logger.logr(level, 20103, path)
+        self._logger.logr(level, 20104, sysconfig.get_config_var('EXT_SUFFIX'))
+        self._logger.logr(level, 20105, os.pathsep.join(sys.path))
         # If a requirements file exists at the extension root,
         # then we check if the requirements are met
         url = getResourceLocation(self._ctx, g_identifier, g_requirements)
         if getSimpleFile(self._ctx).exists(url):
-            self._logRequirements(level, cls, mtd, url)
+            self._logRequirements(level, url)
 
 # Private setter method
     def _setHandlerSettings(self, name, value):
@@ -204,7 +204,7 @@ class LogModel():
         resource = self._resources.get('RestartMsg') % state
         return self._resolver.resolveString(resource)
 
-    def _logRequirements(self, default, cls, mtd, url):
+    def _logRequirements(self, default, url):
         info = sys.version_info
         ver = '%s.%s.%s' % (info.major, info.minor, info.micro)
         for requirement in parseRequirements(url):
@@ -220,7 +220,7 @@ class LogModel():
             except Exception as e:
                 msg = self._logger.resolveString(20207, name, e, traceback.format_exc())
                 level = SEVERE
-            self._logger.logp(level, cls, mtd, msg)
+            self._logger.logr(level, 20208, msg)
 
 # Private getter method
     def _isRoller(self):

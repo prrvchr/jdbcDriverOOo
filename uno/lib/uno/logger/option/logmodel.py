@@ -42,13 +42,13 @@ from ...logger.helper import getIndexLevel
 from ...logger.helper import getLevelIndex
 from ...logger.helper import getLogHandlers
 from ...logger.helper import getRollerUrl
+from ...logger.helper import parseHandlerUrl
 
 from ...unotool.helper import createService
 from ...unotool.helper import getConfiguration
+from ...unotool.helper import getPropertyValueSet
 
 from ...configuration import g_identifier
-from jdbcdriver.unotool.helper import getPropertyValueSet
-from jdbcdriver.logger.helper import parseHandlerUrl
 
 
 class LogModel():

@@ -44,8 +44,8 @@ import traceback
 class AsyncJob(unohelper.Base,
                XServiceInfo,
                XAsyncJob):
-    _implementation_name = ''
-    _service_names = ()
+    _implementation = ''
+    _services = ()
     _managers = None
     _listener = None
 
@@ -63,8 +63,10 @@ class AsyncJob(unohelper.Base,
                     managers[key].toFront()
                     notifyDispatch(self, kwargs.get('dispatch'))
                 else:
-                    managers[key] = self._createManager(self._ctx, **kwargs)
-                    self._addTerminateListener(self._ctx)
+                    manager = self._createManager(self._ctx, **kwargs)
+                    if manager is not None:
+                        managers[key] = manager
+                        self._addTerminateListener(self._ctx)
         except Exception:
             print("%s.executeAsync() ERROR: %s" % (self.__class__.__name__, traceback.format_exc()))
         finally:
@@ -74,13 +76,13 @@ class AsyncJob(unohelper.Base,
 
     # XServiceInfo
     def supportsService(self, service):
-        return service in self.getSupportedServiceNames()
+        return service in self._services
 
     def getImplementationName(self):
-        raise NotImplementedError
+        return self._implementation
 
     def getSupportedServiceNames(self):
-        raise NotImplementedError
+        return self._services
 
     @classmethod
     def _getManagers(cls):
