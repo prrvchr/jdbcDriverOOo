@@ -77,7 +77,7 @@ class OptionsManager():
         self._slistener = getSetupListener(ctx, self)
         self._loadView(self.init)
         self._view.getLayout().addLayout(self._manager.getLayout()).addLayout(self._setup.getLayout())
-        self._logger.logprb(INFO, 'OptionsManager', '__init__', 40101)
+        self._logger.logr(INFO, 40101)
 
     def init(self, state):
         self._checker = None
@@ -86,7 +86,7 @@ class OptionsManager():
         self._setup.init()
         self._manager.init(state)
         self._view.refreshView(*self._model.getRefreshData(state))
-        self._logger.logprb(INFO, 'OptionsManager', 'init', 40201)
+        self._logger.logr(INFO, 40201)
 
     def refresh(self, state):
         self._checker = None
@@ -100,7 +100,7 @@ class OptionsManager():
             self._checker.cancel()
         changed = self._setup.saveSetting()
         changed |= self._manager.saveSetting()
-        self._logger.logprb(INFO, 'OptionsManager', 'saveSetting', 40301 + int(changed))
+        self._logger.logr(INFO, 40301 + int(changed))
 
     def loadSetting(self):
         self._loadView(self.init)

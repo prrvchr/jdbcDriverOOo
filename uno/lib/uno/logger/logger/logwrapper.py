@@ -117,6 +117,11 @@ class LogWrapper():
         method = self._getResourceName(resource, 100)
         self.logprb(level, cls, method, resource, *args)
 
+    def logrp(self, level, resource, message):
+        clazz = self._getResourceName(resource, 10000)
+        method = self._getResourceName(resource, 100)
+        self.logp(level, clazz, method, message)
+
     # Private getter method
     def _getResourceName(self, resource, factor):
         code = (resource // factor) * factor

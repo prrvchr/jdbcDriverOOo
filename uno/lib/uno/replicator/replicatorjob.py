@@ -27,56 +27,11 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-import unohelper
-
-from com.sun.star.lang import XServiceInfo
-
-from com.sun.star.task import XAsyncJob
-
 from .dialog.replicatormanager import ReplicatorManager
 
-from ..unotool.helper import getJobArguments
-
-import traceback
+from ..unotool.asyncjob import AsyncJob
 
 
-class Replicator(unohelper.Base,
-                 XServiceInfo,
-                 XAsyncJob):
-    def __init__(self, ctx):
-        self._ctx = ctx
-
-    _manager = None
-
-    def resetManager(self):
-        Replicator._manager = None
-
-    # XAsyncJob
-    def executeAsync(self, arguments, listener):
-        try:
-            print("Replicator.executeAsync() 1")
-            kwargs = getJobArguments(arguments)
-            if Replicator._manager:
-                print("Replicator.executeAsync() 2")
-                Replicator._manager.wakeUp(**kwargs)
-            else:
-                print("Replicator.executeAsync() 3")
-                Replicator._manager = ReplicatorManager(self._ctx, self, **kwargs)
-        except Exception:
-            # FIXME: It is essential to notify LibreOffice of
-            # FIXME: the Job's completion so as not to block its loading.
-            print("ReplicatorManager.executeAsync() ERROR: %s" % traceback.format_exc())
-        finally:
-            if listener is not None:
-                listener.jobFinished(self, None)
-        return None
-
-    # XServiceInfo
-    def supportsService(self, service):
-        return service in self.getSupportedServiceNames()
-
-    def getImplementationName(self):
-        raise NotImplementedError
-
-    def getSupportedServiceNames(self):
-        raise NotImplementedError
+class ReplicatorJob(AsyncJob):
+    def _createManager(self, ctx, **kwargs):
+        return ReplicatorManager(ctx, self, **kwargs)

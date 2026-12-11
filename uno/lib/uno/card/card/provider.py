@@ -39,7 +39,6 @@ from dateutil import tz
 
 class Provider():
     def __init__(self, ctx, source):
-        self._cls = 'Provider'
         self._ctx = ctx
         self._source = source
 
@@ -107,7 +106,7 @@ class Provider():
             self.initUserGroups(database, user, book)
             count += 1
         if not count:
-            raise getSqlException(self._ctx, self._source, 10008, 70201, self._cls, 'initUserBooks', user.Name, user.Server)
+            raise getSqlException(self._ctx, self._source, 10008, 70201, user.Name, user.Server)
         if modified and self.supportAddressBook():
             database.initAddressbooks(user)
 
@@ -137,14 +136,13 @@ class Provider():
     def parseCard(self, database):
         raise NotImplementedError
 
-    def raiseForStatus(self, mtd, response, user):
+    def raiseForStatus(self, resource, response, user):
         name = response.Parameter.Name
         url = response.Parameter.Url
         status = response.StatusCode
         msg = response.Text
         response.close()
-        raise getSqlException(self._ctx, self._source, 10008, 70101, self._cls, mtd,
-                              name, status, user, url, msg)
+        raise getSqlException(self._ctx, self._source, 10008, resource, name, status, user, url, msg)
 
     def getLoggerArgs(self, response, mtd, parameter, user):
         status = response.StatusCode
