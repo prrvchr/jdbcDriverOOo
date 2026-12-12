@@ -35,10 +35,13 @@ from ...logger.loggerpool import LoggerPool
 from ...config.helper import isRollerHandler
 
 from ...logger.helper import getAvailableLoggers
+from ...logger.helper import getCachedRowSetLogger
+from ...logger.helper import getConfiguredLoggers
 from ...logger.helper import getDefaultHandler
 from ...logger.helper import getFileUrl
 from ...logger.helper import getHandlerIndex
 from ...logger.helper import getIndexLevel
+from ...logger.helper import getJavaLoggerPrefix
 from ...logger.helper import getLevelIndex
 from ...logger.helper import getLogHandlers
 from ...logger.helper import getRollerUrl
@@ -52,9 +55,9 @@ from ...configuration import g_identifier
 
 
 class LogModel():
-    def __init__(self, ctx, listener, jlg):
+    def __init__(self, ctx, listener, mode):
         self._ctx = ctx
-        self._jlg = jlg
+        self._mode = mode
         self.disposed = False
         self._jloggers = set()
         self._listener = listener
@@ -62,20 +65,30 @@ class LogModel():
         self._pool.addModifyListener(listener)
         path = '/org.openoffice.Office.Logging/Settings'
         self._config = getConfiguration(ctx, path, True)
+        self._configured = getConfiguredLoggers(ctx, g_identifier)
         self._settings = {}
 
 # Public getter method
     def initLoggers(self):
         self._settings = {}
+        self._cleanJavaLoggers(self._mode)
         return self.getLoggerNames()
-
-    def getLoggerNames1(self):
-        return getAvailableLoggers(self._config, g_identifier)
 
     def getLoggerNames(self):
         loggers = set(getAvailableLoggers(self._config, g_identifier))
-        if self._jlg:
-            self._jloggers = set(name for name in self._pool.getLoggerNames() if name.startswith(g_identifier) and name not in loggers)
+        self._jloggers.clear()
+        crs = getCachedRowSetLogger()
+        if self._mode == 1:
+            if self._config.hasByName(crs):
+                loggers.add(crs)
+            elif crs in self._pool.getLoggerNames():
+                self._jloggers.add(crs)
+        elif self._mode == 2:
+            prefix = getJavaLoggerPrefix()
+            if self._config.hasByName(crs):
+                loggers.add(crs)
+            self._jloggers = set(name for name in self._pool.getLoggerNames()
+                                 if name.startswith(prefix) and name not in loggers)
         loggers.update(self._jloggers)
         return sorted(loggers)
 
@@ -141,6 +154,10 @@ class LogModel():
             self._pool.removeModifyListener(self._listener)
             self._listener = None
 
+    def setJavaLogger(self, mode):
+        self._mode = mode
+        self._cleanJavaLoggers(mode)
+
     def setLevel(self, name, index):
         self._settings[name][1] = getIndexLevel(index)
 
@@ -159,3 +176,20 @@ class LogModel():
 
     def _getLogHandler(self, index, roller):
         return getLogHandlers()[index * (index + roller)]
+
+# Private setter method
+    def _cleanJavaLoggers(self, mode):
+        prefix = getJavaLoggerPrefix()
+        crs = getCachedRowSetLogger()
+        removed = False
+        for name in self._config.getElementNames():
+            if name in self._configured:
+                continue
+            obsolete = name.startswith(g_identifier)
+            unwanted = name.startswith(prefix) and (mode == 0 or (mode == 1 and name != crs))
+            if obsolete or unwanted:
+                self._config.removeByName(name)
+                self._settings.pop(name, None)
+                removed = True
+        if removed:
+            self._config.commitChanges()

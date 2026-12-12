@@ -41,9 +41,9 @@ from contextlib import contextmanager
 
 
 class LogManager():
-    def __init__(self, ctx, window, jlg=False):
+    def __init__(self, ctx, window, mode=0):
         self._ctx = ctx
-        self._model = LogModel(ctx, LoggerListener(self.updateLoggers), jlg)
+        self._model = LogModel(ctx, LoggerListener(self.updateLoggers), mode)
         self._view = LogView(ctx, window, LogHandler(self))
         self._update = True
 
@@ -69,6 +69,10 @@ class LogManager():
         with self._noUpdate():
             self._view.initView(self._model.initLoggers())
             self._view.setLogSetting(*self._model.getLoggerSetting(self._view.getLogger()))
+
+    def setJavaLogger(self, mode):
+        self._model.setJavaLogger(mode)
+        self.updateLoggers()
 
     def saveSetting(self):
         return self._model.saveSetting()

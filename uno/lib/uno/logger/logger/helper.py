@@ -27,6 +27,8 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
+import uno
+
 from com.sun.star.logging.LogLevel import SEVERE
 from com.sun.star.logging.LogLevel import WARNING
 from com.sun.star.logging.LogLevel import INFO
@@ -43,6 +45,7 @@ from ..unotool.helper import executeDesktopDispatch
 from ..unotool.helper import getConfiguration
 from ..unotool.helper import getLastNamedParts
 from ..unotool.helper import getPathSubstitution
+from ..unotool.helper import getResourceLocation
 from ..unotool.helper import getStreamSequence
 
 from ..config.configuration import g_roller
@@ -51,6 +54,17 @@ from ..config.configuration import g_sep
 from ..configuration import g_basename
 from ..configuration import g_defaultlog
 from ..configuration import g_identifier
+
+import os
+import xml.etree.ElementTree as ET
+
+
+def getJavaLoggerPrefix():
+    return 'jsl.'
+
+
+def getCachedRowSetLogger():
+    return 'jsl.io.github.prrvchr.java.rowset.internal.CachedRowSetWriter'
 
 
 def getLogger(ctx, name=g_defaultlog, basename=g_basename, logger=None):
@@ -139,6 +153,26 @@ def getFileUrl():
 
 def getRollerUrl():
     return '$(userurl)/logs/$(loggername).log'
+
+
+def getConfiguredLoggers(ctx, identifier, xcu='Logging.xcu'):
+    loggers = set()
+    url = getResourceLocation(ctx, identifier, xcu)
+    path = os.path.normpath(uno.fileUrlToSystemPath(url))
+    if not os.path.exists(path):
+        return loggers
+    ns = 'http://openoffice.org/2001/registry'
+    oor = {'oor': ns}
+    tree = ET.parse(path)
+    root = tree.getroot()
+    settings = root.find(".//node[@oor:name='Settings']", oor)
+    if settings is not None:
+        name = f'{{{ns}}}name'
+        for node in settings.findall('node', oor):
+            logger = node.get(name)
+            if logger:
+                loggers.add(logger)
+    return loggers
 
 
 def _getLogLevels():
