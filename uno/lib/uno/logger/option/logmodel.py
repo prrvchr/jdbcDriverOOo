@@ -131,6 +131,7 @@ class LogModel():
                 enabled = False
                 handler = getDefaultHandler()
             self._settings[name] = [enabled, level, handler]
+            self._restart.register(f'handler:{name}', handler)
         enabled, level, handler = self._settings[name]
         return enabled, getLevelIndex(level), getHandlerIndex(handler), isRollerHandler(handler)
 
@@ -177,7 +178,9 @@ class LogModel():
         self._settings[name][1] = getIndexLevel(index)
 
     def toggleHandler(self, name, index, roller):
-        self._settings[name][2] = self._getLogHandler(index, roller)
+        handler = self._getLogHandler(index, roller)
+        self._settings[name][2] = handler
+        self._restart.update(f'handler:{name}', handler)
 
 # Private getter method
     def _getHandlerService(self, service, arguments):

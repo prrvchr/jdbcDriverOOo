@@ -72,6 +72,10 @@ class Restart:
         for observer in self._observers:
             observer(needed)
 
+    def dispose(self) -> None:
+        """Breaks the reference to the UI callback when closing the dialog."""
+        self._callback = None
+
     @property
     def needed(self) -> bool:
         """True if an option (saved or in progress) differs from the state at startup."""
