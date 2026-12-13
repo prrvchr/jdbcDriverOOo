@@ -131,7 +131,6 @@ class LogModel():
 
     def getRestartMsg(self):
         state = self._pool.getLoggerRestart(self._name)
-        print("LogModel.getRestartMsg() state: %s - restart: %s" % (state, Restart.isNeeded()))
         if state == 0 and Restart.isNeeded():
             state = 4
         resource = self._resources.get('RestartMsg') % state
