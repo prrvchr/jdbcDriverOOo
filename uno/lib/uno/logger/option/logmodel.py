@@ -34,7 +34,6 @@ from ...logger.loggerpool import LoggerPool
 
 from ...config.helper import isRollerHandler
 
-from ...logger.helper import getAvailableLoggers
 from ...logger.helper import getCachedRowSetLogger
 from ...logger.helper import getConfiguredLoggers
 from ...logger.helper import getDefaultHandler
@@ -55,7 +54,7 @@ from ...configuration import g_identifier
 
 
 class LogModel():
-    def __init__(self, ctx, listener, mode):
+    def __init__(self, ctx, listener, restart, mode):
         self._ctx = ctx
         self._mode = mode
         self.disposed = False
@@ -67,6 +66,8 @@ class LogModel():
         self._config = getConfiguration(ctx, path, True)
         self._configured = getConfiguredLoggers(ctx, g_identifier)
         self._settings = {}
+        restart.register('javalogger', mode > 0)
+        self._restart = restart
 
 # Public getter method
     def initLoggers(self):
@@ -75,22 +76,33 @@ class LogModel():
         return self.getLoggerNames()
 
     def getLoggerNames(self):
-        loggers = set(getAvailableLoggers(self._config, g_identifier))
+        loggers = list(self._configured)
         self._jloggers.clear()
         crs = getCachedRowSetLogger()
-        if self._mode == 1:
-            if self._config.hasByName(crs):
-                loggers.add(crs)
-            elif crs in self._pool.getLoggerNames():
-                self._jloggers.add(crs)
+
+        if self._mode == 0:
+            if crs in loggers:
+                loggers.remove(crs)
+
+        elif self._mode == 1:
+            if crs not in loggers:
+                if self._config.hasByName(crs):
+                    loggers.append(crs)
+                elif crs in self._pool.getLoggerNames():
+                    self._jloggers.add(crs)
+                    loggers.append(crs)
+
         elif self._mode == 2:
             prefix = getJavaLoggerPrefix()
-            if self._config.hasByName(crs):
-                loggers.add(crs)
-            self._jloggers = set(name for name in self._pool.getLoggerNames()
-                                 if name.startswith(prefix) and name not in loggers)
-        loggers.update(self._jloggers)
-        return sorted(loggers)
+            if self._config.hasByName(crs) and crs not in loggers:
+                loggers.append(crs)
+
+            java_pool = sorted(name for name in self._pool.getLoggerNames()
+                               if name.startswith(prefix) and name not in loggers)
+            self._jloggers = set(java_pool)
+            loggers.extend(java_pool)
+
+        return tuple(loggers)
 
     def getDynamicHandler(self, name):
         if name not in self._jloggers:
@@ -124,10 +136,12 @@ class LogModel():
 
     def saveSetting(self):
         for name in self._settings:
-            if not self._config.hasByName(name):
-                continue
             enabled, level, handler = self._settings[name]
             level = level if enabled else OFF
+            if not self._config.hasByName(name):
+                if not enabled and handler == getDefaultHandler():
+                    continue
+                self._config.insertByName(name, self._config.createInstance())
             config = self._config.getByName(name)
             if level != config.LogLevel:
                 config.LogLevel = level
@@ -156,6 +170,7 @@ class LogModel():
 
     def setJavaLogger(self, mode):
         self._mode = mode
+        self._restart.update('javalogger', mode > 0)
         self._cleanJavaLoggers(mode)
 
     def setLevel(self, name, index):
@@ -179,14 +194,14 @@ class LogModel():
 
 # Private setter method
     def _cleanJavaLoggers(self, mode):
-        prefix = getJavaLoggerPrefix()
-        crs = getCachedRowSetLogger()
         removed = False
+        crs = getCachedRowSetLogger()
+        prefix = getJavaLoggerPrefix()
         for name in self._config.getElementNames():
             if name in self._configured:
                 continue
             obsolete = name.startswith(g_identifier)
-            unwanted = name.startswith(prefix) and (mode == 0 or (mode == 1 and name != crs))
+            unwanted = name.startswith(prefix) and name != crs and mode in (0, 1)
             if obsolete or unwanted:
                 self._config.removeByName(name)
                 self._settings.pop(name, None)

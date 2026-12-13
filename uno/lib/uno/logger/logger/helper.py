@@ -82,10 +82,6 @@ def getLoggerPath(ctx, url, name):
     return getLastNamedParts(path, g_sep)
 
 
-def getAvailableLoggers(settings, identifier):
-    return (name for name in settings.getElementNames() if name.startswith(identifier))
-
-
 def showLogger(ctx, listener=None, /, **kwargs):  # noqa
     url = f'vnd.sun.star.job:service={g_identifier}.Logger'
     executeDesktopDispatch(ctx, url, listener, **kwargs)
@@ -156,23 +152,17 @@ def getRollerUrl():
 
 
 def getConfiguredLoggers(ctx, identifier, xcu='Logging.xcu'):
-    loggers = set()
     url = getResourceLocation(ctx, identifier, xcu)
     path = os.path.normpath(uno.fileUrlToSystemPath(url))
     if not os.path.exists(path):
-        return loggers
+        return []
     ns = 'http://openoffice.org/2001/registry'
     oor = {'oor': ns}
-    tree = ET.parse(path)
-    root = tree.getroot()
-    settings = root.find(".//node[@oor:name='Settings']", oor)
-    if settings is not None:
-        name = f'{{{ns}}}name'
-        for node in settings.findall('node', oor):
-            logger = node.get(name)
-            if logger:
-                loggers.add(logger)
-    return loggers
+    settings = ET.parse(path).getroot().find(".//node[@oor:name='Settings']", oor)
+    if settings is None:
+        return []
+    name = f'{{{ns}}}name'
+    return [logger for node in settings.findall('node', oor) if (logger := node.get(name))]  # noqa
 
 
 def _getLogLevels():

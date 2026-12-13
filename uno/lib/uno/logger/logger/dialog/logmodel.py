@@ -39,6 +39,8 @@ from ..loggerpool import LoggerPool
 
 from ..logwrapper import LogWrapper
 
+from ...config.restart import Restart
+
 from ...unotool.listener import ChangesListener
 
 from ..helper import getDefaultHandlerUrl
@@ -127,6 +129,11 @@ class LogModel():
     def getTitle(self):
         return f'{g_extension} - {self._name}'
 
+    def getRestartMsg(self):
+        state = self._pool.getLoggerRestart(self._name) or Restart.is_needed()
+        resource = self._resources.get('RestartMsg') % state
+        return self._resolver.resolveString(resource)
+
 # Public setter method
     def saveOptions(self, index, maxsize):
         if self._logconfig:
@@ -140,7 +147,7 @@ class LogModel():
                 self._maxsize = maxsize
             if self._logconfig.hasPendingChanges():
                 self._logconfig.commitChanges()
-        return self._getRestartMsg()
+        return self.getRestartMsg()
 
     def _getOldConfig(self):
         return self._handler, self._level
@@ -199,11 +206,6 @@ class LogModel():
             else:
                 config.insertByName(name, value)
 
-    def _getRestartMsg(self):
-        state = self._pool.getLoggerRestart(self._name)
-        resource = self._resources.get('RestartMsg') % state
-        return self._resolver.resolveString(resource)
-
     def _logRequirements(self, default, url):
         info = sys.version_info
         ver = '%s.%s.%s' % (info.major, info.minor, info.micro)
@@ -227,7 +229,7 @@ class LogModel():
         return isRollerHandler(self._handler)
 
     def _getOptionData(self):
-        return self._isRoller(), self._getRestartMsg(), self._maxsize, *self._getLevelData()
+        return self._isRoller(), self.getRestartMsg(), self._maxsize, *self._getLevelData()
 
     def _getLevelData(self):
         return self._index, self._logger.Level <= self._info
