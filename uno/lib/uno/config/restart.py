@@ -45,7 +45,7 @@ class Restart:
         self._callback = callback
 
     def register(self, key: str, value: Any) -> None:
-        """Enregistre l'état initial de la session (1 seule fois) et l'état courant."""
+        """Records the initial state of the session (only once) and the current state."""
         if key not in self._initial:
             self._initial[key] = value
             self._saved[key] = value
@@ -53,39 +53,35 @@ class Restart:
         self._notify()
 
     def update(self, key: str, value: Any) -> None:
-        """Met à jour la valeur en cours lors d'un changement dans l'interface."""
+        """Updates the current value when a change occurs in the interface."""
         self._current[key] = value
         self._notify()
 
     def reset(self) -> None:
-        """Réaligne les valeurs en cours sur les dernières valeurs sauvegardées (bouton Rétablir)."""
+        """Realigns the current values ​​with the last saved values ​​(Restore button)."""
         for key in self._current:
             if key in self._saved:
                 self._current[key] = self._saved[key]
         self._notify()
 
     def commit(self) -> None:
-        """Enregistre les valeurs validées (OK / Appliquer) et notifie les observateurs."""
+        """Saves the validated values ​​(OK / Apply) and notifies observers."""
         self._saved.update(self._current)
         self._notify()
-        needed = self.is_needed()
+        needed = self.isNeeded()
         for observer in self._observers:
             observer(needed)
 
     @property
     def needed(self) -> bool:
-        """Vrai si une option (sauvegardée ou en cours) diffère de l'état au démarrage."""
-        other_saved = any(
-            self._initial[k] != v
-            for k, v in self._saved.items()
-            if k not in self._current
-        )
-        current = any(
-            self._initial[k] != v
-            for k, v in self._current.items()
-            if k in self._initial
-        )
-        return other_saved or current
+        """True if an option (saved or in progress) differs from the state at startup."""
+        other = any(self._initial[k] != v
+                    for k, v in self._saved.items()
+                    if k not in self._current)
+        current = any(self._initial[k] != v
+                      for k, v in self._current.items()
+                      if k in self._initial)
+        return other or current
 
     def _notify(self) -> None:
         if self._callback:
@@ -95,7 +91,7 @@ class Restart:
     def addObserver(cls, callback: Callable[[bool], None]) -> None:
         if callback not in cls._observers:
             cls._observers.append(callback)
-            callback(cls.is_needed())
+            callback(cls.isNeeded())
 
     @classmethod
     def removeObserver(cls, callback: Callable[[bool], None]) -> None:
@@ -103,6 +99,6 @@ class Restart:
             cls._observers.remove(callback)
 
     @classmethod
-    def is_needed(cls) -> bool:
-        """Vrai si au moins une option sauvegardée diffère de l'état au démarrage."""
+    def isNeeded(cls) -> bool:
+        """True if at least one saved option differs from the state at startup."""
         return any(cls._initial[k] != v for k, v in cls._saved.items())

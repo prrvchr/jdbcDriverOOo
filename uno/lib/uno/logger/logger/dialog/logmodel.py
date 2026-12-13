@@ -130,9 +130,12 @@ class LogModel():
         return f'{g_extension} - {self._name}'
 
     def getRestartMsg(self):
-        state = self._pool.getLoggerRestart(self._name) or Restart.is_needed()
+        state = self._pool.getLoggerRestart(self._name)
+        print("LogModel.getRestartMsg() state: %s - restart: %s" % (state, Restart.isNeeded()))
+        if state == 0 and Restart.isNeeded():
+            state = 4
         resource = self._resources.get('RestartMsg') % state
-        return self._resolver.resolveString(resource)
+        return self._resolver.resolveString(resource).format(extension=g_extension)
 
 # Public setter method
     def saveOptions(self, index, maxsize):
