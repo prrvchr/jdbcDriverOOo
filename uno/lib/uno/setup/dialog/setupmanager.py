@@ -56,7 +56,10 @@ class SetupManager():
         self._job = job
         self._dispatch = dispatch
         self._cancel = Cancel()
-        self._state = SetupState(state=False)
+        self._state = SetupState(database=database is None,
+                                 jcode=6 if java else 0,
+                                 pcode=2 if python else 0,
+                                 extension=not bool(extensions))
         self._running = True
         self._step = 0
         self._steps = None

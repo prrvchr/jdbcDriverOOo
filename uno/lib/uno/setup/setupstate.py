@@ -78,7 +78,7 @@ class SetupState:
 
     @property
     def valid(self) -> bool:
-        return all([self.extension, self.java, self.python]) and not self.fallback
+        return all([self.extension, self.java, self.python])
 
     @property
     def runnable(self) -> bool:
@@ -102,21 +102,19 @@ class SetupState:
 
     def getMessageUrl(self, ctx, code: Optional[int] = None):
         resolver = self._getResolver(ctx)
-        msg = resolver.resolveString(10101 + code).format(extension=g_extension)
-        url = resolver.resolveString(20101 + code).format(extension=g_extension)
+        msg = self._resolveString(resolver, 10101, code).format(extension=g_extension)
+        url = self._resolveString(resolver, 20101, code).format(extension=g_extension)
         return msg, url
 
     def getMessage(self, ctx, code: Optional[int] = None) -> str:
-        return self._resolveString(ctx, 10101 + code).format(extension=g_extension)
+        return self._resolveString(self._getResolver(ctx), 10101, code).format(extension=g_extension)
 
     def getUrl(self, ctx, code: Optional[int] = None) -> str:
-        return self._resolveString(ctx, 20101 + code).format(extension=g_extension)
-
-    def _resolveString(self, ctx, code):
-        return self._getResolver(ctx).resolveString(self._getResource(code))
+        return self._resolveString(self._getResolver(ctx), 20101, code).format(extension=g_extension)
 
     def _getResolver(self, ctx):
         return getStringResource(ctx, g_identifier, g_resource, 'SetupState')
 
-    def _getResource(self, code):
-        return self.code if code is None else code
+    def _resolveString(self, resolver, base, code):
+        resource = base + self.code if code is None else base + code
+        return resolver.resolveString(resource)
