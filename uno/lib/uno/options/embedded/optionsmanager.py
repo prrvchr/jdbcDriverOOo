@@ -47,6 +47,8 @@ from ..runner.listener import DispatchListener
 
 from ..setup.setupcheck import SetupCheck
 
+from ..setup.setupstate import SetupState
+
 from ..setup.helper import getSetupListener
 from ..setup.helper import removeSetupListener
 from ..setup.helper import showSetup
@@ -84,11 +86,7 @@ class OptionsManager():
         self._loadView(self.init)
         self._logger.logr(INFO, 40101)
 
-    def onRestartChanged(self, needed: bool):
-        if self._disposed or self._state is None:
-            return
-        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
-
+# OptionsManager callback methods
     def init(self, state):
         self._checker = None
         if self._disposed:
@@ -109,6 +107,19 @@ class OptionsManager():
         self._state = state
         self._manager.refresh(state)
         self._view.refreshView(*self._model.getRefreshData(state, self._restart.needed))
+
+    def onRestartChanged(self, needed: bool):
+        if self._disposed or self._state is None:
+            return
+        self._view.refreshView(*self._model.getRefreshData(self._state, needed))
+
+    def dispatchFinished(self, notification):
+        if self._disposed:
+            return
+        if notification.Result:
+            self.refresh(SetupState(*notification.Result))
+        else:
+            self._loadView(self.refresh)
 
     def dispose(self, window):
         if self._disposed:
@@ -134,6 +145,11 @@ class OptionsManager():
             return
         self._loadView(self.refresh)
 
+# OptionsManager methods called by OptionsHandler
+    def loadSetting(self):
+        self._restart.reset()
+        self._loadView(self.init)
+
     def saveSetting(self):
         if self._checker:
             self._checker.cancel()
@@ -141,15 +157,6 @@ class OptionsManager():
         changed |= self._manager.saveSetting()
         self._restart.commit()
         self._logger.logr(INFO, 40301 + int(changed))
-
-    def loadSetting(self):
-        self._restart.reset()
-        self._loadView(self.init)
-
-    def dispatchFinished(self, _notification):
-        if self._disposed:
-            return
-        self._loadView(self.refresh)
 
 # OptionsManager private getter methods
     def _getConfigApiLevel(self):
