@@ -40,7 +40,9 @@ from ...unotool.helper import getPathSubstitution
 from ...unotool.helper import getPropertyValueSet
 from ...unotool.helper import getStringResource
 
+from ...config.configuration import g_requirements
 from ...config.configuration import g_resource
+from ...config.configuration import g_sep
 
 from ...configuration import g_extension
 from ...configuration import g_identifier
@@ -101,7 +103,7 @@ def getOsLocation(url):
 
 
 def getRequirementsUrl(url):
-    return url + '/requirements.txt'
+    return url + g_sep + g_requirements
 
 
 def getRequirement(requirement):

@@ -30,7 +30,7 @@
 from ..unotool.helper import executeDesktopDispatch
 from ..unotool.helper import getResourceLocation
 
-from ..setup.task.helper import getRequirementsUrl as getUrl
+from ..config.configuration import g_requirements
 
 from ..configuration import g_identifier
 
@@ -41,4 +41,4 @@ def showSetup(ctx, listener=None, /, **kwargs):  # noqa
 
 
 def getRequirementsUrl(ctx):
-    return getUrl(getResourceLocation(ctx, g_identifier))
+    return getResourceLocation(ctx, g_identifier, g_requirements)
