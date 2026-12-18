@@ -86,7 +86,7 @@ class SetupManager():
     def dispose(self):
         self._view.dispose()
 
-    def toFront(self):
+    def wakeUp(self):
         self._view.toFront()
 
     def _buildSteps(self) -> list:
@@ -153,6 +153,7 @@ class SetupManager():
         self._view.close(self._state.runnable)
 
     def _dispose(self):
+        print("SetupManger._dispose()")
         self._view.enableButtons(False)
         self._model.savePosSize(self._view.getWindowPosSize())
         if self._dispatch and self._state:

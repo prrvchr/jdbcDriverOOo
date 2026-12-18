@@ -29,10 +29,16 @@
 
 
 class User:
+    def __init__(self, ctx):
+        self._ctx = ctx
+        self._disposed = False
 
     @property
     def Name(self):
         raise NotImplementedError
 
+    def isDisposed(self):
+        return self._disposed
+
     def dispose(self):
-        raise NotImplementedError
+        self._disposed = True
