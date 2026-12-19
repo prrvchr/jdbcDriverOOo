@@ -153,7 +153,6 @@ class SetupManager():
         self._view.close(self._state.runnable)
 
     def _dispose(self):
-        print("SetupManger._dispose()")
         self._view.enableButtons(False)
         self._model.savePosSize(self._view.getWindowPosSize())
         if self._dispatch and self._state:

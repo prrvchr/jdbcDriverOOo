@@ -49,7 +49,6 @@ class User(UserBase):
     def __init__(self, ctx, source, logger, database, provider, scheme, url, server, name, pwd=''):
         super().__init__(ctx)
         logger.logr(INFO, 60101, name)
-        self._ctx = ctx
         self._password = pwd
         self._sessions = []
         logger.logr(INFO, 60102, name)

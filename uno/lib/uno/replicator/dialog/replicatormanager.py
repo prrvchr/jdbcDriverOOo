@@ -41,19 +41,21 @@ from .replicatorhandler import ReplicatorHandler
 
 from .replicatorhandler import TerminateListener
 
-from ...synchronize import Synchronize
+from ...lib.users import Users
 
 from ...logger.logwrapper import LogWrapper
 
 from ...logger.loggerpool import LoggerPool
 
-from ...logger.helper import showLogger
-
 from ...runner.cancel import Cancel
 
 from ...runner.runner import Runner
 
+from ...synchronize import Synchronize
+
 from ...unotool.callback import CallBack
+
+from ...logger.helper import showLogger
 
 from ...unotool.helper import getCallBack
 from ...unotool.helper import getDesktop
@@ -141,18 +143,24 @@ class ReplicatorManager():
             if self._pending:
                 self._pending = False
                 self._call()
-            else:
+            elif Users().hasSession():
                 self._timer = Timer(self._model.getDelay(), self._call)
+                self._timer.daemon = True
                 self._timer.start()
+            else:
+                self.closeReplicator()
 
     def _startReplicator(self):
         if self._running or self._cancel.isSet():
+            return
+        if not Users().hasSession():
+            self.closeReplicator()
             return
         self._running = True
         self._cancelTimer()
         self._view.setLabelState(self._model.getLabelState(1))
         indicator = self._view.getIndicator()
-        task = Synchronize(self._ctx, self.onReplicatorEnd)
+        task = Synchronize(self._ctx, self.onReplicatorEnd, self._logger)
         runner = Runner(self._ctx, task, self._cancel, indicator, self._logger)
         runner.start()
 

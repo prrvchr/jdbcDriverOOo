@@ -37,6 +37,9 @@ class User:
     def Name(self):
         raise NotImplementedError
 
+    def hasSession(self):
+        raise NotImplementedError
+
     def isDisposed(self):
         return self._disposed
 

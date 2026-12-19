@@ -43,24 +43,25 @@ from time import sleep
 
 
 class Synchronize(Task):
-    def __init__(self, ctx, callback):
+    def __init__(self, ctx, callback, logger):
         super().__init__(ctx, 'Synchronize', callback)
+        self._logger = logger
         self._users = Users()
         self._snapshot = []
         self._database = None
         self._provider = None
         self.total = 3
+        size = len(self._users)
         self._card = {'users': 0, 'pages': 0, 'count': 0}
         self._group = {'users': 0, 'pages': 0, 'count': 0}
-        self._resources = {1: Resource(10101),
-                           2: Resource(10102),
-                           4: Resource(10204),
-                           5: Resource(10103),
-                           6: Resource(10206)}
-        self.steps = self._getSteps(ctx)
+        self._resources = {1: Resource(10101, lambda _: (size, )),
+                           2: Resource(10102, lambda x: (x.total, )),
+                           4: Resource(10104),
+                           5: Resource(10105),
+                           6: Resource(10106)}
+        self.steps = self._getSteps(ctx, size)
 
-    def _getSteps(self, ctx):
-        size = len(self._users)
+    def _getSteps(self, ctx, size):
         yield self._getStepGetStepCount(ctx, size)
         yield from self._getSubSteps()
         yield self.getStepFinalize()
@@ -89,29 +90,25 @@ class Synchronize(Task):
         if not self._hasConnectedUser():
             yield 10203, (), self._noop
         else:
-            # --- PHASE 1 ---
+            # Cards synchronization
             yield 10301, (), self._noop
             for user, _, is_offline, books in self._snapshot:
                 if is_offline:
-                    yield 10302, (user.Name,), self._noop
+                    yield 10302, (user.Name, ), self._noop
                     continue
 
-                if not books:
-                    yield 10303, (user.Name,), self._startUserCard
-                else:
-                    for i, book in enumerate(books):
-                        inc_user = (i == 0)
-                        if book.isNew():
-                            yield 10303, (user.Name, ), self._execFirstPull, user, book, inc_user
-                        else:
-                            yield 10303, (user.Name, ), self._execPull, user, book, inc_user
+                for book in books:
+                    if book.isNew():
+                        yield 10303, (book.Name, user.Name), self._execFirstPull, user, book
+                    else:
+                        yield 10303, (book.Name, user.Name), self._execPull, user, book
 
-                yield 10304, (user.Name, ), self._noop
+                yield 10304, (user.Name, ), self._endUserCard
 
             yield 10301, (), self._execParseCard
             yield 10307, (self._card['users'], self._card['pages'], self._card['count']), self._noop
 
-            # --- PHASE 2 ---
+            # Groups synchronization
             if self._provider.supportGroup():
                 yield 10401, (), self._noop
                 for user, _, is_offline, books in self._snapshot:
@@ -119,33 +116,24 @@ class Synchronize(Task):
                         yield 10402, (user.Name, ), self._noop
                         continue
 
-                    if not books:
-                        yield 10403, (user.Name, ), self._startUserGroup
-                    else:
-                        for i, book in enumerate(books):
-                            inc_user = (i == 0)
-                            yield 10403, (user.Name, ), self._execSyncGroup, user, book, inc_user
-                            yield 10404, (user.Name, ), self._execDbSyncGroup, user
+                    for book in books:
+                        yield 10403, (book.Name, user.Name), self._execSyncGroup, user, book
+                        yield 10404, (user.Name, ), self._execDbSyncGroup, user
+
+                    yield 10405, (user.Name, ), self._endUserGroup
 
                 yield 10407, (self._group['users'], self._group['pages'], self._group['count']), self._noop
 
-    def _hasConnectedUser(self):
-        return any(session for _, session, _, _ in self._snapshot)
-
-    def _noop(self):
-        sleep(0.05)
-
-    def _startUserCard(self):
+    # --- MÉTHODES D'EXÉCUTION DES ÉTAPES ---
+    def _endUserCard(self):
         self._card['users'] += 1
 
-    def _startUserGroup(self):
+    def _endUserGroup(self):
         self._group['users'] += 1
 
-    def _execFirstPull(self, user, book, inc_user):
+    def _execFirstPull(self, user, book):
         if user.isDisposed():
             return
-        if inc_user:
-            self._card['users'] += 1
         p, c, args = self._provider.firstPullCard(
             self._database, user, book, self._card['pages'], self._card['count']
         )
@@ -155,11 +143,9 @@ class Synchronize(Task):
         self._card['count'] = c
         book.resetNew()
 
-    def _execPull(self, user, book, inc_user):
+    def _execPull(self, user, book):
         if user.isDisposed():
             return
-        if inc_user:
-            self._card['users'] += 1
         p, c, args = self._provider.pullCard(
             self._database, user, book, self._card['pages'], self._card['count']
         )
@@ -171,13 +157,11 @@ class Synchronize(Task):
 
     def _execParseCard(self):
         if self._card['count'] > 0:
-            self._provider.parseCard(self._database)
+            self._provider.parseCard(self._database, self._logger)
 
-    def _execSyncGroup(self, user, book, inc_user):
+    def _execSyncGroup(self, user, book):
         if user.isDisposed():
             return
-        if inc_user:
-            self._group['users'] += 1
         p, c, args = self._provider.syncGroups(
             self._database, user, book, self._group['pages'], self._group['count']
         )
@@ -190,3 +174,9 @@ class Synchronize(Task):
         if user.isDisposed():
             return
         self._database.syncGroups(user)
+
+    def _hasConnectedUser(self):
+        return any(session for _, session, _, _ in self._snapshot)
+
+    def _noop(self):
+        sleep(0.05)
