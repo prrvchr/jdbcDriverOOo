@@ -55,8 +55,6 @@ from com.sun.star.ui.dialogs.ExecutableDialogResults import OK
 
 from com.sun.star.util.MeasureUnit import APPFONT
 
-from ..config.configuration import g_sep
-
 import binascii
 import datetime
 import os
@@ -554,11 +552,10 @@ def saveWindowPosSize(config, possize, path=None, prop='PosSize'):
 
 
 def saveWindowPosSizes(config, possize, parent, name, prop='PosSize'):
-    path = parent + g_sep + name
-    if not config.hasByHierarchicalName(path):
-        node = config.getByHierarchicalName(parent)
+    node = config.getByHierarchicalName(parent)
+    if not node.hasByName(name):
         node.insertByName(name, node.createInstance())
-    _saveWindowPosSize(config.getByHierarchicalName(path), possize, prop)
+    _saveWindowPosSize(node.getByName(name), possize, prop)
     config.commitChanges()
 
 
