@@ -53,7 +53,7 @@ SELECT V.*
   INNER JOIN %(Catalog)s.%(Schema)s."BookCards" AS C ON V."Card" = C."Card"
   INNER JOIN %(Catalog)s.%(Schema)s."Books" AS B ON C."Book" = B."Book"
   WHERE B."User" = %(User)s
-  ORDER BY V."Created";
+  ORDER BY V."Created"
 '''
         query = command % template
 
@@ -64,7 +64,7 @@ SELECT V.*
   INNER JOIN %(Catalog)s.%(Schema)s."BookCards" AS C ON V."Card" = C."Card"
   INNER JOIN %(Catalog)s.%(Schema)s."Books" AS B ON C."Book" = B."Book"
   WHERE B."Book" = %(ItemId)s
-  ORDER BY V."Created";
+  ORDER BY V."Created"
 '''
         query = command % template
 
@@ -75,7 +75,7 @@ SELECT V.*
   INNER JOIN %(Catalog)s.%(Schema)s."GroupCards" AS C ON V."Card" = C."Card"
   INNER JOIN %(Catalog)s.%(Schema)s."Groups" AS G ON C."Group" = G."Group"
   WHERE G."Group" = %(ItemId)s
-  ORDER BY V."Created";
+  ORDER BY V."Created"
 '''
         query = command % template
 
