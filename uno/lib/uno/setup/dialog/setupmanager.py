@@ -154,8 +154,8 @@ class SetupManager():
             state = self._state.toTuple()
             notifyDispatch(self._job, self._dispatch, result=state)
         if self._job:
-            self._job.removeManager()
             self._job.notifyObservers(self._state)
+            self._job.removeManager()
 
     def notifyCheck(self, success, error):
         self._running = False
