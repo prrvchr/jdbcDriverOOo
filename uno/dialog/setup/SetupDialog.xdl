@@ -25,5 +25,4 @@
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
 <!DOCTYPE dlg:window PUBLIC "-//OpenOffice.org//DTD OfficeDocument 1.0//EN" "dialog.dtd">
-<dlg:window xmlns:dlg="http://openoffice.org/2000/dialog" xmlns:script="http://openoffice.org/2000/script" dlg:id="SetupDialog" dlg:left="0" dlg:top="0" dlg:width="320" dlg:height="160" dlg:help-text="&amp;SetupDialog.HelpText" dlg:closeable="true" dlg:moveable="true" dlg:title="&amp;SetupDialog.Title" dlg:withtitlebar="true"/>
-
+<dlg:window xmlns:dlg="http://openoffice.org/2000/dialog" xmlns:script="http://openoffice.org/2000/script" dlg:id="SetupDialog" dlg:left="0" dlg:top="0" dlg:width="325" dlg:height="160" dlg:help-text="&amp;SetupDialog.HelpText" dlg:closeable="true" dlg:moveable="true" dlg:title="&amp;SetupDialog.Title" dlg:withtitlebar="true"/>

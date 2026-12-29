@@ -36,6 +36,12 @@ from com.sun.star.ucb.ContentInfoAttribute import KIND_FOLDER
 
 from com.sun.star.ucb import IllegalIdentifierException
 
+from .content import Content
+
+from .users import Users
+
+from ..database import DataBase
+
 from ..lib.user import User as BaseUser
 
 from ..oauth20.oauth2tool import getRequest
@@ -44,17 +50,15 @@ from ..oauth20.configuration import g_service
 from ..dbtool.helper import currentDateTimeInTZ
 from ..dbtool.helper import currentUnoDateTime
 
+from ..replicator.helper import startReplicator
+
 from ..unotool.helper import generateUuid
 from ..unotool.helper import getProperty
 from ..unotool.helper import getUriFactory
 
-from ..database import DataBase
-
 from ..helper import getContentInfo
 from ..helper import getExceptionMessage
 from ..helper import showWarning
-
-from .content import Content
 
 from .configuration import g_ucbfolder
 from .configuration import g_ucbfile
@@ -65,14 +69,12 @@ from ..configuration import g_extension
 from ..configuration import g_ucpfolder
 from ..configuration import g_scheme
 
-from threading import Event
-
 
 class User(BaseUser):
-    def __init__(self, ctx, source, logger, database, provider, sync, name, password=''):
-        self._ctx = ctx
+    def __init__(self, ctx, source, logger, database, provider, name, password=''):
+        super().__init__(ctx)
+        self._urls = set()
         self._name = name
-        self._sync = sync
         self._expired = None
         self.Provider = provider
         # self.CanAddChild = not self.Provider.GenerateIds
@@ -113,14 +115,10 @@ class User(BaseUser):
                 raise IllegalIdentifierException(msg, source)
         self._paths = {}
         self._contents = {}
-        self._lock = None
         self._metadata = metadata
         self.Request = request
-        self.DataBase = DataBase(ctx, database.Url, name, password)
-        if new:
-            # Start Replicator for pushing changes…
-            self._lock = Event()
-            self._sync.set()
+        self.DataBase = DataBase(ctx, user=name, pwd=password)
+        self._sync = new
         self._logger.logr(INFO, 90109)
 
     @property
@@ -170,14 +168,38 @@ class User(BaseUser):
         self.DataBase.updateTimeStamp(self.Id, timestamp)
 
     # method called from DataSource
-    def dispose(self):
-        self.DataBase.dispose()
-        self.releaseLock()
+    def isNew(self):
+        return self._sync
 
-    # method called from Replicator
-    def releaseLock(self):
-        if self._lock is not None and not self._lock.is_set():
-            self._lock.set()
+    def resetSync(self):
+        self._sync = False
+
+    def hasSession(self):
+        return self.hasUrls() or self._sync
+
+    def clearSession(self):
+        self._urls.clear()
+
+    def hasUrls(self):
+        return len(self._urls) > 0
+
+    def hasUrl(self, url):
+        return url in self._urls
+
+    def addUrl(self, url):
+        empty = len(self._urls) == 0
+        self._urls.add(url)
+        return empty
+
+    def removeUrl(self, url):
+        if url in self._urls:
+            self._urls.remove(url)
+            return len(self._urls) == 0
+        return False
+
+    def dispose(self):
+        super().dispose()
+        self.DataBase.dispose()
 
     # method called from ContentResultSet.queryContent()
     def getContentByUrl(self, authority, url):
@@ -193,10 +215,6 @@ class User(BaseUser):
     def getContentByUri(self, authority, uri):
         path = uri.getPath().rstrip(g_sep)
         return self._getContent(authority, path, not path)
-
-    def setLock(self):
-        if self._lock is not None:
-            self._lock.wait()
 
     # method called from Content._identifier
     def getContentIdentifier(self, authority, path, title):
@@ -224,14 +242,16 @@ class User(BaseUser):
             self._paths = {}
         if updated:
             # Start Replicator for pushing changes…
-            self._sync.set()
+            self._sync = True
+            startReplicator(self._ctx, users=Users())
 
     def insertNewContent(self, _authority, content):
         timestamp = currentDateTimeInTZ()
         inserted = self.DataBase.insertNewContent(self.Id, content, timestamp)
         if inserted:
             # Start Replicator for pushing changes…
-            self._sync.set()
+            self._sync = True
+            startReplicator(self._ctx, users=Users())
         return inserted
 
     def deleteNewIdentifier(self, itemid):
