@@ -38,6 +38,9 @@ g_resource = 'resource'
 g_requirements = 'requirements.txt'
 g_jobservice = 'vnd.sun.star.job:service='
 
+# Controller Job name
+g_ctrljob = g_extension + '.Controller'
+
 # Setup Job name
 g_setupjob = g_extension + '.Setup'
 

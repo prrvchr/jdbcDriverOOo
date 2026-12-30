@@ -39,7 +39,10 @@ class EditorJob(JobAsync):
         return kwargs.get('url', None)
 
     def _createManager(self, ctx, **kwargs):
-        token = kwargs.pop('validator', None)
-        if token:
-            kwargs['validator'] = self.popArguments(token)
+        validator = kwargs.pop('validator', None)
+        if validator:
+            kwargs['validator'] = self.popArguments(validator)
+        metadata = kwargs.pop('metadata', None)
+        if metadata:
+            kwargs['metadata'] = self.popArguments(metadata)
         return EditorManager(ctx, self, **kwargs)

@@ -45,12 +45,13 @@ from ...configuration import g_identifier
 
 
 class EditorModel():
-    def __init__(self, ctx, url, validator):
+    def __init__(self, ctx, url, validator, **kwargs):
         self._ctx = ctx
         self.url = url
         _path, name = getLastNamedParts(url, g_sep)
         self._name = name
         self._validator = validator
+        self._kwargs = kwargs
         self._sf = getSimpleFile(ctx)
         self._content = ''
         self._writable = isFileWritable(self._sf, url)
@@ -74,7 +75,7 @@ class EditorModel():
 
     def validate(self, text):
         if self._validator:
-            return self._validator(self._ctx, text)
+            return self._validator(self._ctx, text, **self._kwargs)
         return True, '', 0, 0
 
     def saveContent(self, text):

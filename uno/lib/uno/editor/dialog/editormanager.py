@@ -40,12 +40,12 @@ from ...unotool.helper import notifyDispatch
 
 
 class EditorManager(JobManager):
-    def __init__(self, ctx, job, /, url=None, parent=None, validator=None, callback=None, dispatch=None):  # noqa
+    def __init__(self, ctx, job, /, url=None, parent=None, validator=None, callback=None, dispatch=None, **kwargs):  # noqa
         super().__init__(ctx)
         self._job = job
         self._dispatch = dispatch
         self._callback = callback
-        self._model = EditorModel(ctx, url, validator)
+        self._model = EditorModel(ctx, url, validator, **kwargs)
         self._listener = CloseListener(self)
         self._view = EditorView(ctx, parent, WindowHandler(self), self._listener, *self._model.getViewData())
         self._view.setTextContent(*self._model.getFileContent())

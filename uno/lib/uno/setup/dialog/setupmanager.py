@@ -56,7 +56,7 @@ from ...unotool.helper import notifyDispatch
 
 
 class SetupManager(JobManager):
-    def __init__(self, ctx, job, /, database=None, java=(), agent=(), python=False, extensions=None, *, dispatch=None, mode=None, parent=None, state=None):  # noqa
+    def __init__(self, ctx, job, /, database=None, java=(), agent=(), python=False, extensions=None, *, dispatch=None, mode=None, parent=None, state=None, **_kwargs):  # noqa
         super().__init__(ctx)
         self._job = job
         self._dispatch = dispatch

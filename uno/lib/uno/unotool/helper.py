@@ -633,6 +633,11 @@ def getJobArguments(arguments):
         if (argument.Name == 'DynamicData'):
             for arg in argument.Value:
                 kwargs[arg.Name.lower()] = arg.Value
+        elif (argument.Name == 'Environment'):
+            for arg in argument.Value:
+                if arg.Name == 'EventName' and arg.Value in ('OnStartApp', 'onFirstVisibleTask'):
+                    kwargs['auto'] = True
+                    break
     return kwargs
 
 

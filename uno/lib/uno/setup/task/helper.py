@@ -550,7 +550,7 @@ def getRequirementversion(requirement, update=0):
     return None
 
 
-def validateRequirements(ctx, text: str):
+def validateRequirements(ctx, text: str, **_kwargs):
     """Validates the content of a requirements.txt file and returns (valid, message, start, end)."""
     offset = 0
     fallback = True
