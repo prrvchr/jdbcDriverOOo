@@ -1,9 +1,84 @@
+url: "https://prrvchr.github.io"
+baseurl: "/jdbcDriverOOo"
 remote_theme: prrvchr/minimalist
+include:
+  - uno/doc/setup/
+exclude:
+  - "**/*.dtd"
+  - source/jdbcDriverOOo/jdbcDriverOOo/
+  - source/jdbcDriverOOo/service/
+  - source/jdbcDriverOOo/source/
+  - source/jdbcDriverOOo/dialogs/
+  - source/jdbcDriverOOo/resource/
+  - source/jdbcDriverOOo/build/
+  - source/jdbcDriverOOo/idl/
+  - source/jdbcDriverOOo/lib/
+  - source/jdbcDriverOOo/img/
+  - uno/dialog/
+  - uno/lib/
+  - uno/rdb/
+  - uno/resource/
 plugins:
+  - jekyll-optional-front-matter
+  - jekyll-relative-links
+  - jekyll-redirect-from
   - jekyll-remote-theme
   - jekyll-sitemap
   - jekyll-seo-tag
   - jemoji
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+  - scope:
+      path: "README.md"
+    values:
+      title: "jdbcDriverOOo documentation (English)"
+      permalink: /
+      redirect_from:
+        - /README
+        - /README.html
+  - scope:
+      path: "README_fr.md"
+    values:
+      title: "jdbcDriverOOo documentation (Français)"
+      permalink: /fr/
+      redirect_from:
+        - /README_fr
+        - /README_fr.html
+  - scope:
+      path: "CHANGELOG.md"
+    values:
+      title: "jdbcDriverOOo changelog (English)"
+      permalink: /changelog/
+      redirect_from:
+        - /CHANGELOG
+        - /CHANGELOG.html
+  - scope:
+      path: "CHANGELOG_fr.md"
+    values:
+      title: "jdbcDriverOOo changelog (Français)"
+      permalink: /changelog/fr/
+      redirect_from:
+        - /CHANGELOG_fr
+        - /CHANGELOG_fr.html
+  - scope:
+      path: "source/jdbcDriverOOo/registration/TermsOfUse_en.md"
+    values:
+      title: "Terms of Use (English)"
+      permalink: /terms-of-use/
+      redirect_from:
+        - /source/jdbcDriverOOo/registration/TermsOfUse_en
+        - /source/jdbcDriverOOo/registration/TermsOfUse_en.html
+  - scope:
+      path: "source/jdbcDriverOOo/registration/TermsOfUse_fr.md"
+    values:
+      title: "Conditions d'utilisation (Français)"
+      permalink: /terms-of-use/fr/
+      redirect_from:
+        - /source/jdbcDriverOOo/registration/TermsOfUse_fr
+        - /source/jdbcDriverOOo/registration/TermsOfUse_fr.html
 favicon: true
 logo: /img/jdbcdriver.svg
 email: prrvchr@gmail.com
@@ -12,6 +87,9 @@ title: jdbcDriverOOo
 blank_title: true
 description: The new pure Java JDBC type 4 to UNO SDBC driver
 sidebar:
+  - name: Home
+    icon: <i class="fa-solid fa-house"></i>
+    link: /
   - name: Download
     icon: <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" style="vertical-align:-0.125em;" width="1em" height="1em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><path stroke-dasharray="14" stroke-dashoffset="14" d="M6 19h12"><animate fill="freeze" attributeName="stroke-dashoffset" begin="0.5s" dur="0.4s" values="14;0"/></path><path stroke-dasharray="18" stroke-dashoffset="18" d="M12 4 h2 v6 h2.5 L12 14.5M12 4 h-2 v6 h-2.5 L12 14.5"><animate fill="freeze" attributeName="stroke-dashoffset" dur="0.4s" values="18;0"/><animate attributeName="d" calcMode="linear" dur="1.5s" keyTimes="0;0.7;1" repeatCount="indefinite" values="M12 4 h2 v6 h2.5 L12 14.5M12 4 h-2 v6 h-2.5 L12 14.5;M12 4 h2 v3 h2.5 L12 11.5M12 4 h-2 v3 h-2.5 L12 11.5;M12 4 h2 v6 h2.5 L12 14.5M12 4 h-2 v6 h-2.5 L12 14.5"/></path></g></svg>
     link: https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/jdbcDriverOOo.oxt

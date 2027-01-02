@@ -1,0 +1,84 @@
+name: "Fluid Attacks CASA Scan"
+
+on:
+  push:
+    branches: [ "master" ]
+    tags: [ "v*" ] # Also triggered when a release/tag is created
+  pull_request:
+    branches: [ "master" ]
+  workflow_dispatch:
+
+permissions:
+  contents: write        # Required for attaching files to releases
+  security-events: write # Required for publishing in Security > Code scanning
+
+jobs:
+  fluidattacks-scan:
+    name: SAST & SCA Analysis
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Clean all symlinks before analysis
+        run: find . -type l -delete
+
+      - name: Run Fluid Attacks SAST (Code Scan)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}":/src \
+            -v "${{ runner.temp }}":/reports \
+            fluidattacks/sast:latest \
+            sast scan /src/.github/fascan.yml
+
+      - name: Rename SAST outputs
+        run: |
+          mv "${{ runner.temp }}/fluidattacks-results.csv" "${{ runner.temp }}/fluidattacks-sast-results.csv" || true
+          mv "${{ runner.temp }}/fluidattacks-results.sarif" "${{ runner.temp }}/fluidattacks-sast-results.sarif" || true
+
+      - name: Run Fluid Attacks SCA (Dependencies Scan)
+        run: |
+          docker run --rm \
+            -v "${{ github.workspace }}":/src \
+            -v "${{ runner.temp }}":/reports \
+            fluidattacks/sca:latest \
+            sca scan /src/.github/fascan.yml
+
+      - name: Rename SCA outputs
+        run: |
+          mv "${{ runner.temp }}/fluidattacks-results.csv" "${{ runner.temp }}/fluidattacks-sca-results.csv" || true
+          mv "${{ runner.temp }}/fluidattacks-results.sarif" "${{ runner.temp }}/fluidattacks-sca-results.sarif" || true
+
+      # 1. Private artifacts (for testing and submission to TAC Security)
+      - name: Upload CASA Scan Reports (Artifacts)
+        uses: actions/upload-artifact@v7
+        with:
+          name: fluidattacks-casa-reports
+          path: |
+            ${{ runner.temp }}/fluidattacks-sast-results.*
+            ${{ runner.temp }}/fluidattacks-sca-results.*
+
+      # 2. Native publication in the GitHub Security > Code scanning tab
+      - name: Upload SAST SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/fluidattacks-sast-results.sarif
+          category: fluidattacks-sast
+
+      - name: Upload SCA SARIF to GitHub Security
+        if: always()
+        uses: github/codeql-action/upload-sarif@v4
+        with:
+          sarif_file: ${{ runner.temp }}/fluidattacks-sca-results.sarif
+          category: fluidattacks-sca
+
+      # 3. Automatic addition of CSV files to the GitHub Release (only for v* tags)
+      - name: Attach Reports to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            ${{ runner.temp }}/fluidattacks-sast-results.csv
+            ${{ runner.temp }}/fluidattacks-sca-results.csv

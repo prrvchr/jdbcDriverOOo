@@ -1,25 +1,11 @@
 <!--
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
@@ -29,32 +15,32 @@
 
 **L'utilisation de ce logiciel vous soumet à nos [Conditions d'utilisation][4]**
 
-# version [1.7.0][5]
+# version [1.7.1][5]
 
 **Cette nouvelle version ne permettra pas de se connecter avec des fichiers .odb créés avec une version antérieure sans redéfinir la source de données.**  
-Veuillez consulter [Ce qui a été fait pour la version 1.7.0][5] pour connaître la procédure à suivre.
+Veuillez consulter [Ce qui a été fait pour la version 1.7.0][6] pour connaître la procédure à suivre.
 
 ## Introduction:
 
-**jdbcDriverOOo** fait partie d'une [Suite][6] d'extensions [LibreOffice][7] ~~et/ou [OpenOffice][8]~~ permettant de vous offrir des services inovants dans ces suites bureautique.  
+**jdbcDriverOOo** fait partie d'une [Suite][7] d'extensions [LibreOffice][8] ~~et/ou [OpenOffice][9]~~ permettant de vous offrir des services inovants dans ces suites bureautique.  
 
-Cette extension est la transcription en Java pur de l'API [java.sql.*][9] vers l'API SDBC de UNO (ie: [com.sun.star.sdbc][10], [com.sun.star.sdbcx][11] et [com.sun.star.sdb][12]).
+Cette extension est la transcription en Java pur de l'API [java.sql.*][10] vers l'API SDBC de UNO (ie: [com.sun.star.sdbc][11], [com.sun.star.sdbcx][12] et [com.sun.star.sdb][13]).
 **Elle vous permet d'utiliser le pilote JDBC de votre choix directement dans Base.**
 
 Elle embarque les pilotes pour les base de données suivantes:
-- [HyperSQL ou HsqlDB][13] version 2.7.4
-- [SQLite via xerial sqlite-jdbc][14] version 3.51.1.1-SNAPSHOT
-- [MariaDB via Connector/J][15] version 3.5.10
-- [PostgreSQL via pgJDBC][16] version 42.7.13
-- [H2 Database Engine][17] version 2.5.250
-- [Apache Derby][18] version 11.16.1.1
-- Firebird via [Jaybird][19] version 6.0.6 et [JaybirdEmbedded][20] version 1.0.0
-- [MySQL via Connector/J][21] version 26.7.0
-- Oracle Database 26ai (23.26.3.0) JDBC Driver via [ojdbc17.jar][22].
-- Microsoft SQL Server via [mssql-jdbc-13.4.0.jre11.jar][23].
-- Microsoft Access via [ucanaccess-5.1.4.jar][24].
-- [Pilote juda][25] version 484-SNAPSHOT une version amélioré du pilote [Trino][26].  
-  Pour plus d'informations sur l'utilisation du pilote juda, veuillez consulter la section [LibreOffice Base avec Trino][27].
+- [HyperSQL ou HsqlDB][14] version 2.7.4
+- [SQLite via xerial sqlite-jdbc][15] version 3.51.1.1-SNAPSHOT
+- [MariaDB via Connector/J][16] version 3.5.10
+- [PostgreSQL via pgJDBC][17] version 42.7.13
+- [H2 Database Engine][18] version 2.5.250
+- [Apache Derby][19] version 11.16.1.1
+- Firebird via [Jaybird][20] version 6.0.7 et [JaybirdEmbedded][21] version 1.0.0
+- [MySQL via Connector/J][22] version 26.7.0
+- Oracle Database 26ai (23.26.3.0) JDBC Driver via [ojdbc17.jar][23].
+- Microsoft SQL Server via [mssql-jdbc-13.4.0.jre11.jar][24].
+- Microsoft Access via [ucanaccess-5.1.4.jar][25].
+- [Pilote juda][26] version 484-SNAPSHOT une version amélioré du pilote [Trino][27].  
+  Pour plus d'informations sur l'utilisation du pilote juda, veuillez consulter la section [LibreOffice Base avec Trino][28].
 
 Grâce aux pilotes fournissant un moteur de base de données intégré tels que: HsqlDB, H2, SQLite, Derby, UCanAccess ou Jaybird, il est possible dans Base de créer et gérer très facilement des bases de données, aussi facilement que de créer des documents Writer.  
 Vous trouverez les informations nécessaires à la création d'une base de données avec ces pilotes dans la section: [URL de connexion][30]
@@ -214,17 +200,17 @@ ___
 
 ## LibreOffice Base avec Trino:
 
-Pour vous connecter simultanement à plusieurs bases de données dans LibreOffice Base, vous devez utiliser **juda**, la version améliorée de [Trino][26] conçue à cet effet.  
-Le pilote **juda** vous permet de vous connecter à un serveur juda. Tout ce qui concerne la configuration du serveur juda est expliqué dans le dépôt [juda][56].
+Pour vous connecter simultanement à plusieurs bases de données dans LibreOffice Base, vous devez utiliser l'extension **judaOOo**, qui utilise [juda][56] la version améliorée de [Trino][26] conçue à cet effet.  
+L'extension **judaOOo** permet d'intégrer un serveur **juda** dans LibreOffice. Tout ce qui concerne la configuration du serveur **juda** est expliqué dans la documentation de l'extension [judaOOo][57].
 
 Si le serveur juda s'exécute sur la même machine que celle où vous utilisez LibreOffice pour vous y connecter, vous devez utiliser l'URL suivante dans Base:
-- `//localhost:8080`, après avoir sélectionné `Juda pure Java` comme type de source de données.
+- `//localhost:8080`, après avoir sélectionné `juda pure Java` comme type de source de données.
 
 Sinon, remplacez `localhost` par l'adresse IP du serveur juda.
 
-**Une fois connecté au serveur juda via LibreOffice Base, vous pourrez visualiser tous les connecteurs définis sur le serveur juda comme une seule et même base de données.**  
+**Une fois connecté au serveur juda via LibreOffice Base, vous pourrez visualiser tous les connecteurs définis dans l'extension judaOOo comme une seule et même base de données.**  
 Un outil autrefois réservé aux géants de la technologie est désormais disponible dans LibreOffice Base.  
-Je tiens à remercier @PeterSchmidt23, qui m'a fait [découvrir Trino][57] et qui, d'une certaine manière, a rendu cela possible.
+Je tiens à remercier @PeterSchmidt23, qui m'a fait [découvrir Trino][58] et qui, d'une certaine manière, a rendu cela possible.
 
 ___
 
@@ -254,8 +240,8 @@ Pour créer une base de données, dans LibreOffice allez dans le menu: **Fichier
   - Linux: `embedded:/home/prrvchr/testdb/firebird?createDatabaseIfNotExist=true`
   - Windows: `embedded:C:\Utilisateurs\prrvc\testdb\firebird?createDatabaseIfNotExist=true`
 
-  Firebird utilise [JaybirdEmbedded][20] pour fonctionner en mode embarqué. Vous trouverez les plateformes prises en charge dans la documentation de [JaybirdEmbedded][20].  
-  Pour les plateformes non prises en charge, vous pouvez toujours installer [Firebird Server][58] correspondant à votre plateforme.
+  Firebird utilise [JaybirdEmbedded][21] pour fonctionner en mode embarqué. Vous trouverez les plateformes prises en charge dans la documentation de [JaybirdEmbedded][21].  
+  Pour les plateformes non prises en charge, vous pouvez toujours installer [Firebird Server][59] correspondant à votre plateforme.
 
 Une fois le fichier **odb** créé et ouvert dans **LibreOffice Base**, il peut être **nécessaire, voire recommandé**, de supprimer l'option de création existante dans l'URL de connexion.  
 Pour ce faire, dans **Base**, accédez au menu: **Édition > Base de données > Propriétés... > Général**. Vous devrez enregistrer le fichier et le rouvrir pour que les modifications soient prises en compte.
@@ -267,7 +253,7 @@ ___
 Afin d'utiliser les services Java SPI offerts par l'implémentation `RowSetFactory.jar`, l'instrumentation Java doit être installée sous LibreOffice.  
 Cela se fait automatiquement à partir de la version 25.8.x de LibreOffice, mais doit être fait manuellement pour les versions inférieures.  
 Voici les différentes étapes:
-- Télécharger l'archive [InstrumentationAgent.jar][59] et placez-la dans un dossier.
+- Télécharger l'archive [InstrumentationAgent.jar][60] et placez-la dans un dossier.
 - Dans LibreOffice, par le menu: **Outils -> Options -> LibreOffice -> Avancé -> Options Java -> Paramètres -> Paramètre de démarrage Java** ajouter la commande:
     - Pour Windows: `-javaagent:c:\dossier\InstrumentationAgent.jar`.
     - Pour Linux: `-javaagent:/dossier/InstrumentationAgent.jar`.
@@ -275,18 +261,18 @@ Voici les différentes étapes:
     Bien entendu, le chemin vers l'archive reste à adapter à votre cas d'utilisation.
 - Redémarrez LibreOffice pour prendre en compte ces modifications.
 
-Si vous pensez qu'il serait bon d'éviter cette manipulation, demandez à LibreOffice de [rétroporter l'instrumentation Java][60].
+Si vous pensez qu'il serait bon d'éviter cette manipulation, demandez à LibreOffice de [rétroporter l'instrumentation Java][61].
 
 ___
 
 ## Comment créer l'extension:
 
-Normalement, l'extension est créée avec Eclipse pour Java et [LOEclipse][61]. Pour contourner Eclipse, j'ai modifié LOEclipse afin de permettre la création de l'extension avec Apache Ant.  
+Normalement, l'extension est créée avec Eclipse pour Java et [LOEclipse][80]. Pour contourner Eclipse, j'ai modifié LOEclipse afin de permettre la création de l'extension avec Apache Ant.  
 Pour créer l'extension jdbcDriverOOo avec l'aide d'Apache Ant, vous devez:
-- Installer le [SDK Java][62] version 17 ou supérieure.
-- Installer [Apache Ant][63] version 1.10.0 ou supérieure.
-- Installer [LibreOffice et son SDK][64] version 7.x ou supérieure.
-- Cloner le dépôt [jdbcDriverOOo][65] sur GitHub dans un dossier.
+- Installer le [SDK Java][81] version 17 ou supérieure.
+- Installer [Apache Ant][82] version 1.10.0 ou supérieure.
+- Installer [LibreOffice et son SDK][83] version 7.x ou supérieure.
+- Cloner le dépôt [jdbcDriverOOo][84] sur GitHub dans un dossier.
 - Depuis ce dossier, accédez au répertoire: `source/jdbcDriverOOo/`
 - Dans ce répertoire, modifiez le fichier `build.properties` afin que les propriétés `office.install.dir` et `sdk.dir` pointent vers les dossiers d'installation de LibreOffice et de son SDK, respectivement.
 - Lancez la création de l'archive avec la commande: `ant`
@@ -319,7 +305,7 @@ ___
 Ce pilote a été écrit pour contourner certains problèmes inhérents à l'implémentation UNO du pilote JDBC intégré dans LibreOffice / OpenOffice, à savoir:
 
 - L'impossibilité de fournir le chemin de l'archive Java du driver (hsqldb.jar) lors du chargement du pilote JDBC.
-- Ne pas pouvoir utiliser les instructions SQL préparées (PreparedStatement) voir [dysfonctionnement #132195][66].
+- Ne pas pouvoir utiliser les instructions SQL préparées (PreparedStatement) voir [dysfonctionnement #132195][90].
 
 Afin de profiter des dernières fonctionnalités offertes par les bases de données et entre autre HsqlDB, il était nécessaire d'écrire un nouveau pilote.
 
@@ -342,35 +328,55 @@ Il permet également d'offrir des fonctionnalités que le pilote JDBC implément
 - L'utilisation du type SQL Array dans les requêtes.
 - Tout ce que nous sommes prêts à mettre en œuvre.
 
-### [Toutes les changements sont consignées dans l'Historique des versions][67]
+[Toutes les changements sont consignées dans l'Historique des versions][91]
 
-[1]: </img/jdbcdriver.svg#collapse>
-[2]: <https://prrvchr.github.io/jdbcDriverOOo/>
-[3]: <https://prrvchr.github.io/jdbcDriverOOo/>
-[4]: <https://prrvchr.github.io/jdbcDriverOOo/source/jdbcDriverOOo/registration/TermsOfUse_fr>
-[5]: <https://prrvchr.github.io/jdbcDriverOOo/CHANGELOG_fr#ce-qui-a-%C3%A9t%C3%A9-fait-pour-la-version-170>
-[6]: <https://prrvchr.github.io/README_fr>
-[7]: <https://fr.libreoffice.org/download/telecharger-libreoffice/>
-[8]: <https://www.openoffice.org/fr/Telecharger/>
-[9]: <https://devdocs.io/openjdk~17/java.sql/java/sql/package-summary>
-[10]: <https://www.openoffice.org/api/docs/common/ref/com/sun/star/sdbc/module-ix.html>
-[11]: <https://www.openoffice.org/api/docs/common/ref/com/sun/star/sdbcx/module-ix.html>
-[12]: <https://www.openoffice.org/api/docs/common/ref/com/sun/star/sdb/module-ix.html>
-[13]: <http://hsqldb.org/>
-[14]: <https://prrvchr.github.io/sqlite-jdbc/README_fr>
-[15]: <https://mariadb.com/downloads/connectors/connectors-data-access/java8-connector/>
-[16]: <https://jdbc.postgresql.org/>
-[17]: <https://www.h2database.com/html/main.html>
-[18]: <https://db.apache.org/derby/>
-[19]: <https://firebirdsql.org/en/jdbc-driver/>
-[20]: <https://prrvchr.github.io/JaybirdEmbedded/README_fr>
-[21]: <https://dev.mysql.com/downloads/connector/j/>
-[22]: <https://www.oracle.com/fr/database/technologies/appdev/jdbc-downloads.html>
-[23]: <https://github.com/prrvchr/mssql-jdbc>
-[24]: <https://github.com/spannm/ucanaccess>
-[25]: <https://prrvchr.github.io/juda/README_fr>
-[26]: <https://github.com/trinodb/trino>
-[27]: <https://prrvchr.github.io/jdbcDriverOOo/README_fr#libreoffice-base-avec-trino>
+___
+
+## [![Fluid Attacks Scan][100]][101] Sécurité:
+
+- **Statut de l'analyse statique en direct :** [Alertes de sécurité GitHub][102]
+- **Rapports d'audit de la dernière version publiée (CSV) :**
+  - [Analyse statique du code SAST (`fluidattacks-sast-results.csv`)][103]
+  - [Audit des dépendances SCA (`fluidattacks-sca-results.csv`)][104]
+
+___
+
+## Licence:
+
+**jdbcDriverOOo** est un logiciel libre; vous pouvez le redistribuer et/ou le modifier selon les termes de l'une ou l'autre des licences suivantes (à votre choix):
+
+- La [Mozilla Public License version 2.0][110].
+- La [GNU Lesser General Public License][111] telle que publiée par la Free Software Foundation, soit la version 3 de la licence, soit (à votre gré) toute version ultérieure.
+
+
+[1]: <img/jdbcdriver.svg#collapse>
+[2]: <https://prrvchr.github.io/jdbcDriverOOo/fr/>
+[3]: <README.md>
+[4]: <source/jdbcDriverOOo/registration/TermsOfUse_fr.md>
+[5]: <CHANGELOG_fr.md#ce-qui-a-%C3%A9t%C3%A9-fait-pour-la-version-171>
+[6]: <CHANGELOG_fr.md#ce-qui-a-%C3%A9t%C3%A9-fait-pour-la-version-170>
+[7]: <../../fr/>
+[8]: <https://fr.libreoffice.org/download/telecharger-libreoffice/>
+[9]: <https://www.openoffice.org/fr/Telecharger/>
+[10]: <https://devdocs.io/openjdk~17/java.sql/java/sql/package-summary>
+[11]: <https://www.openoffice.org/api/docs/common/ref/com/sun/star/sdbc/module-ix.html>
+[12]: <https://www.openoffice.org/api/docs/common/ref/com/sun/star/sdbcx/module-ix.html>
+[13]: <https://www.openoffice.org/api/docs/common/ref/com/sun/star/sdb/module-ix.html>
+[14]: <http://hsqldb.org/>
+[15]: <https://prrvchr.github.io/sqlite-jdbc/README_fr>
+[16]: <https://mariadb.com/downloads/connectors/connectors-data-access/java8-connector/>
+[17]: <https://jdbc.postgresql.org/>
+[18]: <https://www.h2database.com/html/main.html>
+[19]: <https://db.apache.org/derby/>
+[20]: <https://firebirdsql.org/en/jdbc-driver/>
+[21]: <https://prrvchr.github.io/JaybirdEmbedded/README_fr>
+[22]: <https://dev.mysql.com/downloads/connector/j/>
+[23]: <https://www.oracle.com/fr/database/technologies/appdev/jdbc-downloads.html>
+[24]: <https://github.com/prrvchr/mssql-jdbc>
+[25]: <https://github.com/spannm/ucanaccess>
+[26]: <https://prrvchr.github.io/juda/README_fr>
+[27]: <https://github.com/trinodb/trino>
+[28]: <https://prrvchr.github.io/jdbcDriverOOo/README_fr#libreoffice-base-avec-trino>
 [30]: <https://prrvchr.github.io/jdbcDriverOOo/README_fr#url-de-connexion>
 [31]: <https://github.com/prrvchr/jdbcDriverOOo/>
 [32]: <https://github.com/prrvchr/jdbcDriverOOo/issues/new>
@@ -397,15 +403,23 @@ Il permet également d'offrir des fonctionnalités que le pilote JDBC implément
 [53]: <img/jdbcDriverOOo-8_fr.png>
 [54]: <img/jdbcDriverOOo-9_fr.png>
 [55]: <img/jdbcDriverOOo-10_fr.png>
-[56]: <https://prrvchr.github.io/juda/README_fr>
-[57]: <https://github.com/prrvchr/jdbcDriverOOo/issues/8>
-[58]: <https://firebirdsql.org/en/firebird-5-0-3>
-[59]: <https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/InstrumentationAgent.jar>
-[60]: <https://bugs.documentfoundation.org/show_bug.cgi?id=167071>
-[61]: <https://github.com/LibreOffice/loeclipse>
-[62]: <https://adoptium.net/temurin/releases/?version=17&package=jdk>
-[63]: <https://ant.apache.org/manual/install.html>
-[64]: <https://downloadarchive.documentfoundation.org/libreoffice/old/7.6.7.2/>
-[65]: <https://github.com/prrvchr/jdbcDriverOOo.git>
-[66]: <https://bugs.documentfoundation.org/show_bug.cgi?id=132195>
-[67]: <https://prrvchr.github.io/jdbcDriverOOo/CHANGELOG_fr>
+[56]: <../../juda/fr/>
+[57]: <../../judaOOo/fr/>
+[58]: <https://github.com/prrvchr/jdbcDriverOOo/issues/8>
+[59]: <https://firebirdsql.org/en/firebird-5-0-3>
+[60]: <https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/InstrumentationAgent.jar>
+[61]: <https://bugs.documentfoundation.org/show_bug.cgi?id=167071>
+[80]: <https://github.com/LibreOffice/loeclipse>
+[81]: <https://adoptium.net/temurin/releases/?version=17&package=jdk>
+[82]: <https://ant.apache.org/manual/install.html>
+[83]: <https://downloadarchive.documentfoundation.org/libreoffice/old/7.6.7.2/>
+[84]: <https://github.com/prrvchr/jdbcDriverOOo.git>
+[90]: <https://bugs.documentfoundation.org/show_bug.cgi?id=132195>
+[91]: <CHANGELOG_fr.md>
+[100]: <https://github.com/prrvchr/jdbcDriverOOo/actions/workflows/fluidattacks.yml/badge.svg#right>
+[101]: <https://github.com/prrvchr/jdbcDriverOOo/actions/workflows/fluidattacks.yml>
+[102]: <https://github.com/prrvchr/jdbcDriverOOo/security/code-scanning>
+[103]: <https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/fluidattacks-sast-results.csv>
+[104]: <https://github.com/prrvchr/jdbcDriverOOo/releases/latest/download/fluidattacks-sca-results.csv>
+[110]: <https://mozilla.org/MPL/2.0/>
+[111]: <https://www.gnu.org/licenses/lgpl-3.0.html>

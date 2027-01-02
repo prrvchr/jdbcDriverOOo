@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -421,13 +407,13 @@ public abstract class ConfigBase extends ParameterBase {
 
         if (mIgnoreDriverPrivileges == null) {
             mIgnoreDriverPrivileges = (Boolean) PropertiesHelper.getConfigProperties(config, subProtocol,
-                                                                                     ADD_INDEX_APPENDIX,
+                                                                                     IGNORE_DRIVER_PRIVILEGES,
                                                                                      Boolean.valueOf(false));
         }
 
         if (mIgnoreCurrency == null) {
             mIgnoreCurrency = (Boolean) PropertiesHelper.getConfigProperties(config, subProtocol,
-                                                                             ADD_INDEX_APPENDIX,
+                                                                             IGNORE_CURRENCY,
                                                                              Boolean.valueOf(true));
         }
 
@@ -503,10 +489,7 @@ public abstract class ConfigBase extends ParameterBase {
         if (mResultSetType == null) {
             short resultSetType = 1;
             if (opts.hasByName(RESULTSET_TYPE)) {
-                Object obj = opts.getByName(RESULTSET_TYPE);
-                if (obj != null && AnyConverter.isShort(obj)) {
-                    resultSetType = AnyConverter.toShort(obj);
-                }
+                resultSetType = getShortConfig(opts.getByName(RESULTSET_TYPE), resultSetType);
             }
             mResultSetType = resultSetType;
         }
@@ -517,12 +500,9 @@ public abstract class ConfigBase extends ParameterBase {
         // XXX: If CachedRowSet is not provided in the connection information properties
         // XXX: It will be obtained from the Options.xcu configuration file
         if (mUseCachedRowSet == null) {
-            boolean useCachedRowSet = false;
+            boolean useCachedRowSet = true;
             if (opts.hasByName(USE_CACHED_ROWSET)) {
-                Object obj = opts.getByName(USE_CACHED_ROWSET);
-                if (obj != null && AnyConverter.isBoolean(obj)) {
-                    useCachedRowSet = AnyConverter.toBoolean(obj);
-                }
+                useCachedRowSet = getBooleanConfig(opts.getByName(USE_CACHED_ROWSET), useCachedRowSet);
             }
             mUseCachedRowSet = useCachedRowSet;
         }
@@ -535,10 +515,7 @@ public abstract class ConfigBase extends ParameterBase {
         if (mShowSystemTable == null) {
             Boolean showSystemTable = false;
             if (opts.hasByName(SHOW_SYSTEM_TABLE)) {
-                Object obj = opts.getByName(SHOW_SYSTEM_TABLE);
-                if (obj != null && AnyConverter.isBoolean(obj)) {
-                    showSystemTable = AnyConverter.toBoolean(obj);
-                }
+                showSystemTable = getBooleanConfig(opts.getByName(SHOW_SYSTEM_TABLE), showSystemTable);
             }
             mShowSystemTable = showSystemTable;
         }
@@ -591,6 +568,7 @@ public abstract class ConfigBase extends ParameterBase {
                     break;
                 case AUTO_INCREMENT_CREATION:
                     mAutoIncrementCreation = getStringConfig(obj, mAutoIncrementCreation);
+                    break;
                 case IGNORE_DRIVER_PRIVILEGES:
                     mIgnoreDriverPrivileges = getBooleanConfig(obj, mIgnoreDriverPrivileges);
                     break;
@@ -635,8 +613,12 @@ public abstract class ConfigBase extends ParameterBase {
     }
 
     private Short getShortConfig(final Object obj, Short value) {
-        if (obj != null && AnyConverter.isShort(obj)) {
-            value = AnyConverter.toShort(obj);
+        if (obj != null) {
+            if (obj instanceof Number) {
+                value = ((Number) obj).shortValue();
+            } else if (AnyConverter.isShort(obj)) {
+                value = AnyConverter.toShort(obj);
+            }
         }
         return value;
     }

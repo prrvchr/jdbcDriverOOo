@@ -4,80 +4,70 @@
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
-from ...unotool import getConfiguration
-from ...unotool import getLibreOfficeVersion
+from ...unotool.helper import getConfiguration
 
 from ...configuration import g_identifier
 
-import traceback
-
 
 class TabModel():
-    def __init__(self, ctx, instrumented):
-        self._key1 = 'EnableJavaSystemLogger'
+    def __init__(self, ctx, restart):
+        self._key1 = 'JavaSystemLogger'
         self._key2 = 'AddDriverToClassPath'
         self._config = getConfiguration(ctx, g_identifier, True)
-        self._version = getLibreOfficeVersion(ctx)
-        self._javalogger = self._getJavaLogger()
-        self._classpath = self._getClassPath()
-        self._instrumented = instrumented
+        self._initData()
+        restart.register('javalogger', self._javalogger > 0)
+        restart.register('classpath', self._classpath)
+        self._restart = restart
 
 # TabModel getter methods
-    def isInstrumented(self):
-        return self._instrumented
+    def getConfig(self):
+        return self._config
+
+    def getConfigData(self):
+        return self._config, self.getJavaLogger()
+
+    def getInitData(self, state):
+        self._initData()
+        return self.getRefreshData(state)
+
+    def getRefreshData(self, state):
+        return self._javalogger, self._classpath, state
 
     def getJavaLogger(self):
-        return self._javalogger
-
-    def getClassPath(self):
-        return self._classpath
+        return self._config.getByName(self._key1)
 
     def saveSetting(self):
-        changed = False
-        javalogger = self._getJavaLogger()
-        if javalogger != self._javalogger:
+        if self._javalogger != self.getJavaLogger():
             self._config.replaceByName(self._key1, self._javalogger)
-        classpath = self._getClassPath()
-        if classpath != self._classpath:
+        if self._classpath != self._getClassPath():
             self._config.replaceByName(self._key2, self._classpath)
         if self._config.hasPendingChanges():
             self._config.commitChanges()
-            changed = True
-        return changed
+            return True
+        return False
 
 # TabModel setter methods
-    def setJavaLogger(self, enabled):
-        self._javalogger = enabled
+    def setJavaLogger(self, mode):
+        self._javalogger = mode
+        self._restart.update('javalogger', mode > 0)
 
     def setClassPath(self, enabled):
         self._classpath = enabled
+        self._restart.update('classpath', enabled)
 
-# TabModel private getter methods
-    def _getJavaLogger(self):
-        return self._config.getByName(self._key1)
+# TabModel private methods
+    def _initData(self):
+        self._javalogger = self.getJavaLogger()
+        self._classpath = self._getClassPath()
 
     def _getClassPath(self):
         return self._config.getByName(self._key2)

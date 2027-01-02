@@ -4,37 +4,21 @@
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
 
 from com.sun.star.sdbcx.PrivilegeObject import TABLE
 
-from .grid import GridModel as GridModelBase
+from .grid.gridmodel import GridModel as GridModelBase
 
-from ..unotool import createService
-from ..unotool import getPropertyValueSet
-
-import traceback
+from ..unotool.helper import createService
+from ..unotool.helper import getPropertyValueSet
 
 
 class GridModel(GridModelBase):
@@ -58,6 +42,7 @@ class GridModel(GridModelBase):
     @property
     def RowCount(self):
         return self._row
+
     @property
     def ColumnCount(self):
         return self._column
@@ -73,7 +58,7 @@ class GridModel(GridModelBase):
             return table
         return self._getPrivilegeImage(table, column)
 
-    def getCellToolTip(self, column, row):
+    def getCellToolTip(self, _column, _row):
         return ""
 
     def getRowData(self, row):
@@ -118,8 +103,7 @@ class GridModel(GridModelBase):
 
     def _getImage(self, provider, index):
         url = '%s/privilege-%s.png' % (self._url, index)
-        properties = getPropertyValueSet({'URL': url})
-        image = provider.queryGraphic(properties)
+        image = provider.queryGraphic(getPropertyValueSet(URL=url))
         return image
 
     def _getPrivilegeImage(self, table, column):
@@ -135,7 +119,7 @@ class GridModel(GridModelBase):
         return self._images[index]
 
     def _getDataPrivileges(self, table, column):
-        flag = self._flags[column -1]
+        flag = self._flags[column - 1]
         privilege = grantable = inherited = 0
         if self._grantee is not None:
             privilege, grantable, inherited = self._getTablePrivileges(table)
@@ -210,4 +194,3 @@ class GridModel(GridModelBase):
                 yield from self._getParentRoles(name, parents)
         if self._groups.hasByName(role):
             yield self._groups.getByName(role)
-

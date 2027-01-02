@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -49,6 +35,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.StringJoiner;
+import java.util.stream.Collectors;
 import java.util.Map.Entry;
 import java.util.Objects;
 
@@ -205,7 +192,9 @@ public class TableWriter implements Serializable {
                 return deleteWithCheck(origVals, stmt, predicate, row);
             }
         } catch (SQLException e) {
-            List<Object> values = parameters.stream().map(Entry::getKey).toList();
+            String values = parameters.stream()
+                                      .map(entry -> entry.getKey() != null ? entry.getKey().toString() : "NULL")
+                                      .collect(Collectors.joining(SEPARATOR));
             log(Level.ERROR, "crswriter.delete.cmd", row, query, values);
             throw e;
         }
@@ -258,7 +247,9 @@ public class TableWriter implements Serializable {
             return updateCommand + updateSet.toString() + predicate;
 
         } catch (SQLException e) {
-            List<Object> values = parameters.stream().map(Entry::getKey).toList();
+            String values = params.stream()
+                                  .map(entry -> entry.getKey() != null ? entry.getKey().toString() : "NULL")
+                                  .collect(Collectors.joining(SEPARATOR));
             log(Level.ERROR, "crswriter.update.cmd", row, query, values);
             throw e;
         }
@@ -288,16 +279,6 @@ public class TableWriter implements Serializable {
             throw new SQLException(MessageFormat.format(msg, row, query, count));
         }
         log(Level.INFO, "crswriter.update.cmd", row, query, values.toString());
-    }
-
-    protected record Table(Optional<String> catalog, Optional<String> schema, String name) {
-
-        Table(ResultSetMetaData md, int index)
-            throws java.sql.SQLException {
-            this(Optional.ofNullable(md.getCatalogName(index)),
-                 Optional.ofNullable(md.getSchemaName(index)),
-                 md.getTableName(index));
-        }
     }
 
     private int executeUpdate(Connection connection, String query,
@@ -871,27 +852,16 @@ public class TableWriter implements Serializable {
         throws SQLException {
 
         StringBuilder tableBuilder = new StringBuilder();
+        String separator = dbmd.getCatalogSeparator();
 
         if (dbmd.isCatalogAtStart()) {
-            if (table.catalog.isPresent()) {
-                tableBuilder.append(quoted(table.catalog.get(), delimiter));
-                tableBuilder.append(dbmd.getCatalogSeparator());
-            }
-            if (table.schema.isPresent()) {
-                tableBuilder.append(quoted(table.schema.get(), delimiter));
-                tableBuilder.append(DOT);
-            }
-            tableBuilder.append(quoted(table.name, delimiter));
+            table.catalog().ifPresent(catalog -> tableBuilder.append(quoted(catalog, delimiter)).append(separator));
+            table.schema().ifPresent(schema -> tableBuilder.append(quoted(schema, delimiter)).append(DOT));
+            tableBuilder.append(quoted(table.name(), delimiter));
         } else {
-            if (table.schema.isPresent()) {
-                tableBuilder.append(quoted(table.schema.get(), delimiter));
-                tableBuilder.append(DOT);
-            }
-            tableBuilder.append(quoted(table.name, delimiter));
-            if (table.catalog.isPresent()) {
-                tableBuilder.append(dbmd.getCatalogSeparator());
-                tableBuilder.append(quoted(table.catalog.get(), delimiter));
-            }
+            table.schema().ifPresent(schema -> tableBuilder.append(quoted(schema, delimiter)).append(DOT));
+            tableBuilder.append(quoted(table.name(), delimiter));
+            table.catalog().ifPresent(catalog -> tableBuilder.append(separator).append(quoted(catalog, delimiter)));
         }
         return tableBuilder.toString();
     }

@@ -4,25 +4,11 @@
 """
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 """
@@ -39,18 +25,16 @@ from com.sun.star.frame import XNotifyingDispatch
 from com.sun.star.frame.DispatchResultState import SUCCESS
 from com.sun.star.frame.DispatchResultState import FAILURE
 
-from .user import UserManager
+from .user.usermanager import UserManager
 
-from .group import GroupManager
+from .group.groupmanager import GroupManager
 
-from .unotool import createMessageBox
-from .unotool import createService
-from .unotool import getInteractionHandler
-from .unotool import getPropertyValueSet
-from .unotool import getStringResource
-from .unotool import hasInterface
+from .unotool.helper import createMessageBox
+from .unotool.helper import getInteractionHandler
+from .unotool.helper import getPropertyValueSet
+from .unotool.helper import getStringResource
+from .unotool.helper import hasInterface
 
-from .configuration import g_extension
 from .configuration import g_identifier
 
 import traceback
@@ -70,7 +54,7 @@ class Dispatch(unohelper.Base,
         notification = uno.createUnoStruct(struct, self, state, result)
         listener.dispatchFinished(notification)
 
-    def dispatch(self, url, arguments):
+    def dispatch(self, url, _arguments):
         state = FAILURE
         result = None
         close, connection = self._getConnection(url.Path)
@@ -78,14 +62,14 @@ class Dispatch(unohelper.Base,
             self._showDialog('MessageBox.Connection')
         elif url.Path == 'ShowUsers':
             if self._supportAdministration(connection):
-                state, result = self._showUsers(connection, parent, connection.getGroups())
+                state, result = self._showUsers(connection, connection.getGroups())
             elif self._supportXUsers(connection) and self._supportXGroups(connection):
                 self._showDialog('MessageBox.AdminError')
             else:
                 self._showDialog('MessageBox.AdminSupport')
         elif url.Path == 'ShowGroups':
             if self._supportAdministration(connection):
-                state, result = self._showGroups(connection, parent, connection.getGroups())
+                state, result = self._showGroups(connection, connection.getGroups())
             elif self._supportXGroups(connection) and self._supportXUsers(connection):
                 self._showDialog('MessageBox.AdminError')
             else:
@@ -98,11 +82,11 @@ class Dispatch(unohelper.Base,
         state = FeatureStateEvent()
         state.FeatureURL = url
         state.IsEnabled = True
-        #state.State = True
+        # state.State = True
         listener.statusChanged(state)
         self._listeners.append(listener)
 
-    def removeStatusListener(self, listener, url):
+    def removeStatusListener(self, listener, _url):
         if listener in self._listeners:
             self._listeners.remove(listener)
 
@@ -124,26 +108,26 @@ class Dispatch(unohelper.Base,
         xgroups = 'com.sun.star.sdbcx.XGroupsSupplier'
         return hasInterface(connection, xgroups) and connection.getGroups() is not None
 
-    def _showUsers(self, connection, parent, groups):
+    def _showUsers(self, connection, groups, parent=None):
         state = FAILURE
         try:
-            manager = UserManager(self._ctx, connection, parent, groups)
+            manager = UserManager(self._ctx, connection, groups, parent)
             manager.execute()
             state = SUCCESS
             manager.dispose()
-        except Exception as e:
+        except Exception:
             msg = "Error: %s" % traceback.format_exc()
             print(msg)
         return state, None
 
-    def _showGroups(self, connection, parent, groups):
+    def _showGroups(self, connection, groups, parent=None):
         state = FAILURE
         try:
-            manager = GroupManager(self._ctx, connection, parent, groups)
+            manager = GroupManager(self._ctx, connection, groups, parent)
             manager.execute()
             state = SUCCESS
             manager.dispose()
-        except Exception as e:
+        except Exception:
             msg = "Error: %s" % traceback.format_exc()
             print(msg)
         return state, None
@@ -159,7 +143,7 @@ class Dispatch(unohelper.Base,
             if datasource.IsPasswordRequired:
                 handler = getInteractionHandler(self._ctx)
                 parent = self._frame.getContainerWindow().getPeer()
-                handler.initialize(getPropertyValueSet({'Parent': parent, 'Context': url}))
+                handler.initialize(getPropertyValueSet(Parent=parent, Context=url))
                 connection = datasource.getIsolatedConnectionWithCompletion(handler)
             else:
                 connection = datasource.getIsolatedConnection(datasource.User, datasource.Password)
@@ -176,4 +160,3 @@ class Dispatch(unohelper.Base,
         title = resolver.resolveString(template + '.Title')
         message = resolver.resolveString(template + '.Message')
         return title, message, ERRORBOX
-

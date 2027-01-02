@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -37,7 +23,6 @@ import com.sun.star.sdbc.SQLException;
 import com.sun.star.sdbcx.CompareBookmark;
 import com.sun.star.sdbcx.XDeleteRows;
 import com.sun.star.sdbcx.XRowLocate;
-import com.sun.star.uno.Any;
 import com.sun.star.uno.AnyConverter;
 import com.sun.star.util.XCancellable;
 
@@ -56,7 +41,7 @@ public abstract class RowSetBase
     // XXX: We need to know if a row has been inserted and after this insertion
     // XXX: when moveToCurrentRow is called then acceptChange will be triggered
     // XXX: and the insertion will be performed in the database.
-    private boolean mRowInserted = false;
+    protected boolean mRowInserted = false;
 
     // The constructor method:
     protected RowSetBase(String service,
@@ -220,27 +205,27 @@ public abstract class RowSetBase
     @Override
     public void clearWarnings()
         throws SQLException {
-        System.out.println("RowSetBase.clearWarnings() 1");
+        WarningsSupplier.clearWarnings(mResult, this);
     }
 
     @Override
     public Object getWarnings()
         throws SQLException {
-        return Any.VOID;
+        return WarningsSupplier.getWarnings(mResult, this);
     }
 
-    private void acceptInsert() throws SQLException {
+    protected void acceptInsert() throws SQLException {
         acceptChanges();
+        mRowInserted = false;
         // XXX: We must position the cursor on the new inserted row (ie: last row)
         super.last();
-        mRowInserted = false;
     }
 
     protected void acceptChanges() throws SQLException {
         try {
             internalAcceptChanges();
         } catch (java.sql.SQLException e) {
-            UnoHelper.getSQLException(e, this);
+            throw UnoHelper.getSQLException(e, this);
         }
     }
 

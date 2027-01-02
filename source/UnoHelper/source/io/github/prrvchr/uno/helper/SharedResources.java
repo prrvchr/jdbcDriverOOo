@@ -1,25 +1,11 @@
 /*
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 */
@@ -53,9 +39,9 @@ import com.sun.star.uno.XComponentContext;
  * in the connectivity module.
  */
 public class SharedResources {
-    private static SharedResources sINSTANCE;
-    private static OfficeResourceBundle sBUNDLE;
-    private static int sREFCOUNT = 0;
+    private static SharedResources INSTANCE;
+    private static OfficeResourceBundle BUNDLE;
+    private static int REFCOUNT = 0;
 
     // The private constructor method:
     private SharedResources(XComponentContext context,
@@ -63,7 +49,7 @@ public class SharedResources {
                             String path,
                             String basename) {
         try {
-            sBUNDLE = new OfficeResourceBundle(context, identifier, path, basename);
+            BUNDLE = new OfficeResourceBundle(context, identifier, path, basename);
         } catch (NullPointerException nullPointerException) { }
     }
 
@@ -73,21 +59,21 @@ public class SharedResources {
                                                    String identifier,
                                                    String path,
                                                    String basename) {
-        if (sINSTANCE == null) {
-            sINSTANCE = new SharedResources(context, identifier, path, basename);
+        if (INSTANCE == null) {
+            INSTANCE = new SharedResources(context, identifier, path, basename);
         }
-        ++sREFCOUNT;
+        ++REFCOUNT;
     }
 
     public static synchronized void revokeClient() {
-        if (--sREFCOUNT == 0) {
-            sBUNDLE.close();
-            sINSTANCE = null;
+        if (--REFCOUNT == 0) {
+            BUNDLE.close();
+            INSTANCE = null;
         }
     }
 
     public static synchronized SharedResources getInstance() {
-        return sINSTANCE;
+        return INSTANCE;
     }
 
     /** loads a string from the shared resource file.
@@ -114,12 +100,12 @@ public class SharedResources {
                                      Object... substitutes) {
         String message = "";
         try {
-            message = sBUNDLE.loadString(id);
+            message = BUNDLE.loadString(id);
             if (substitutes.length > 0) {
                 message = String.format(message, substitutes);
             }
         } catch (java.lang.Exception e) {
-            message = String.format("<invalid event resource: '%s:%d'>", sBUNDLE.getBaseName(), id);
+            message = String.format("<invalid event resource: '%s:%d'>", BUNDLE.getBaseName(), id);
         }
         return message;
     }

@@ -1,25 +1,11 @@
 <!--
 ╔════════════════════════════════════════════════════════════════════════════════════╗
 ║                                                                                    ║
-║   Copyright (c) 2020-25 https://prrvchr.github.io                                  ║
+║   Copyright (c) 2020-27 https://prrvchr.github.io                                  ║
 ║                                                                                    ║
-║   Permission is hereby granted, free of charge, to any person obtaining            ║
-║   a copy of this software and associated documentation files (the "Software"),     ║
-║   to deal in the Software without restriction, including without limitation        ║
-║   the rights to use, copy, modify, merge, publish, distribute, sublicense,         ║
-║   and/or sell copies of the Software, and to permit persons to whom the Software   ║
-║   is furnished to do so, subject to the following conditions:                      ║
-║                                                                                    ║
-║   The above copyright notice and this permission notice shall be included in       ║
-║   all copies or substantial portions of the Software.                              ║
-║                                                                                    ║
-║   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,                  ║
-║   EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES                  ║
-║   OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT.        ║
-║   IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY             ║
-║   CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,             ║
-║   TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE       ║
-║   OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.                                    ║
+║   This Source Code Form is subject to the terms of the Mozilla Public              ║
+║   License, v. 2.0. If a copy of the MPL was not distributed with this              ║
+║   file, You can obtain one at https://mozilla.org/MPL/2.0/.                        ║
 ║                                                                                    ║
 ╚════════════════════════════════════════════════════════════════════════════════════╝
 -->
@@ -469,16 +455,28 @@ Si vous utilisez plusieurs comptes pour vous connecter à une base de données, 
 - Réécriture de l'implémentation de `javax.sql.rowset.CachedRowSet` utilisée par jdbcDriverOOo. Cette nouvelle version permet des opérations d'écriture dans les grilles de données de Base affichant des résultats de requêtes impliquant plusieurs tables.
 - Amélioration de la fluidité du défilement des grilles de données de Base grâce à l'ajout d'une couche de mise en cache supplémentaire.
 
-### Que reste-t-il à faire pour la version 1.7.0:
+### Ce qui a été fait pour la version 1.7.1:
+
+- Correction du composant `TableWriter`, chargé de générer les requêtes SQL pour le `CachedRowSet`. Auparavant, il ne gérait pas correctement les catalogues ou les schémas dont la valeur était une chaîne vide et cela empêchait le pilote SQLite de fonctionner correctement.
+- L'ajout d'une clôture appropriée à la requête utilisée lors de la lecture des métadonnées d'une table résout un problème lié au pilote Jaybird qui empêchait la suppression d'une table après son ouverture.
+- Correctif pour le `CachedRowSet`, qui échouait lors de la validation d’un `ResultSet` contenant des clés primaires.
+- Implémentation d’un service Python, `io.github.prrvchr.jdbcDriverOOo.Drivers`, capable de fournir des instances du service `Driver` correspondant au niveau d’API demandé. Ce nouveau service permet aux extensions utilisant le pilote `jdbcDriverOOo` de ne plus dépendre de la configuration de son niveau d’API.
+- Ajout de services UNO dédiés (`Editor`, `Logger`, `Setup`), des boîtes de dialogue de configuration et de journalisation (`SetupWindow`, `LogOption`, `EditorWindow`), ainsi que d'un nouveau module `JavaInfo` pour la détection de l'environnement Java.
+- Ajout de HSQLDB `2.7.5-ReleaseCandidate5` et mise à jour des pilotes Firebird Jaybird (`jaybird` et `jaybird-native`) vers la version `6.0.7` (avec suppression de l'archive `chacha64-plugin` obsolète), accompagnés d'une vérification asynchrone des versions de pilotes (`driverversion.py`).
+- Découpage des pilotes en paquets dédiés `sdbc` et `sdbcx`, simplification de `DriverBase` et `ConnectionBase`, et amélioration de la gestion interne des tables dans `RowSetFactory` (`Table.java`).
+- Standardisation du workflow d'analyse Fluid Attacks (`.github/workflows/fluidattacks.yml` et `.github/fascan.yml`), passage de `packaging` en version `26.2` et suppression des outils de packaging embarqués obsolètes (`setuptools`, `pkg_resources`).
+- Ajout du fichier `LICENSE`, mise à jour de la documentation (`README`, `TermsOfUse`) et harmonisation des fichiers de traduction (`en_US` et `fr_FR`) pour l'ensemble des boîtes de dialogue et messages pilotes.
+
+### Que reste-t-il à faire pour la version 1.7.1:
 
 - Ajouter de nouvelles langues pour l'internationalisation...
 
 - Tout ce qui est bienvenu...
 
 [1]: </img/jdbcdriver.svg#collapse>
-[2]: <https://prrvchr.github.io/jdbcDriverOOo/>
-[3]: <https://prrvchr.github.io/jdbcDriverOOo/CHANGELOG>
-[4]: <https://prrvchr.github.io/jdbcDriverOOo/README_fr>
+[2]: <https://prrvchr.github.io/jdbcDriverOOo/changelog/fr/>
+[3]: </jdbcDriverOOo/changelog/>
+[4]: </jdbcDriverOOo/fr/>
 [5]: <https://forum.openoffice.org/en/forum/viewtopic.php?f=13&t=103912>
 [6]: <http://hsqldb.org/>
 [7]: <https://github.com/prrvchr/jdbcDriverOOo/blob/master/source/jdbcDriverOOo/source/io/github/prrvchr/uno/sdbc/Driver.java>
